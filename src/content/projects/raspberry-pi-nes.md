@@ -12,7 +12,6 @@ links:
   github: "https://github.com/tavobarrientos"
   website: "https://tavobarrientos.dev/blog/construyendo-nes-raspberry"
 tags: ["Raspberry Pi", "RetroPie", "Gaming", "Hardware", "DIY", "Electronics"]
-hidden: true
 ---
 
 ## Project Overview
