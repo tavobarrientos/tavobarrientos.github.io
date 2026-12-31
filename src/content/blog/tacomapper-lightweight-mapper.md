@@ -1,7 +1,7 @@
 ---
 title: 'Introducing: TacoMapper'
 line: 'dotnet'
-description: 'A Lightweight Object to Object mapper'
+description: "A small .NET library that maps C# objects without writing conversion code for every pair of types."
 pubDate: 'Jun 24 2025'
 heroImage: '/blog/tacomapper.png'
 author: tavobarrientos

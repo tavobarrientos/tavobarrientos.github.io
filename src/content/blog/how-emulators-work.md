@@ -3,7 +3,7 @@ title: 'How Emulators Work: A Look Inside the Game Boy'
 line:
     - hardware
     - dotnet
-description: 'What an emulator actually does, from fetching CPU instructions to drawing pixels and switching cartridge banks, using the Game Boy and some C# as the example.'
+description: "Follow a Game Boy instruction from the CPU to the screen, with examples in C# and a look at cartridge bank switching."
 pubDate: 'Dec 03 2026'
 heroImage: '/blog/how-emulators-work.png'
 author: tavobarrientos

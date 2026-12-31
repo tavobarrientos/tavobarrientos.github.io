@@ -1,7 +1,7 @@
 ---
 title: 'Corriendo Emuladores en iOS sin Jailbreak'
 line: 'hardware'
-description: 'Corriendo Emuladores en iOS sin Jailbreak'
+description: "Cómo compilé un emulador para iOS desde Xcode en 2015, antes de que la App Store los admitiera."
 pubDate: 'Nov 24 2015'
 heroImage: '/blog/running_emulators_xcode.png'
 hidden: false

@@ -3,7 +3,7 @@ title: 'Tu agente necesita relaciones, no solo recuerdos'
 line:
     - agents
     - dotnet
-description: 'Ambystech.Relate.AgentFramework le da a un agente de Microsoft Agent Framework una memoria en grafo que vive en un solo archivo, sin servidor, usando Relate by Neo4j.'
+description: "Cómo darle memoria en grafo a un agente de Microsoft Agent Framework con Relate de Neo4j, en un solo archivo y sin servidor."
 pubDate: 'Dec 13 2026'
 heroImage: '/blog/relate-graph-memory.png'
 author: tavobarrientos

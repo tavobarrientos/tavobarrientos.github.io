@@ -1,7 +1,7 @@
 ---
 title: 'Developer Perspective: Microsoft Surface 7, one month later'
 line: 'dotnet'
-description: ''
+description: "After a month with a Snapdragon-powered Surface Laptop 7, here’s how my everyday development tools work on Windows on Arm."
 pubDate: 'Apr 24 2025'
 heroImage: '/blog/surface7_anime.png'
 author: tavobarrientos

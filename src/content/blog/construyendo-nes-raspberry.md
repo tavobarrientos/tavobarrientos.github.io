@@ -1,7 +1,7 @@
 ---
 title: 'Construyendo una NES con Raspberry Pi'
 line: 'hardware'
-description: 'Lorem ipsum dolor sit amet'
+description: "De una consola averiada a una NES con Raspberry Pi y RetroPie, con los controles originales conectados a los pines GPIO."
 pubDate: 'Nov 04 2015'
 heroImage: '/blog/build_nes_raspi.png'
 hidden: false

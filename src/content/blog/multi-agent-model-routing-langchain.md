@@ -3,7 +3,7 @@ title: 'Multi-Agent Orchestration with Model Routing in LangChain'
 line:
     - agents
     - typescript
-description: 'Building a small team of agents with LangChain.js and LangGraph.js, where a router decides which agent and which model handles each request.'
+description: "Build a router with LangChain.js and LangGraph.js that picks the right agent and language model for each request."
 pubDate: 'Nov 26 2026'
 heroImage: '/blog/model_routing.png'
 author: tavobarrientos

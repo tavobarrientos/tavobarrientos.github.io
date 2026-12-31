@@ -1,7 +1,7 @@
 ---
 title: 'Microsoft Build 2025'
 line: 'ai'
-description: 'A quick recap of the Microsoft Build 2025'
+description: "A week at Microsoft Build in Seattle, from AI agents and Azure AI Foundry to a visit to the Microsoft campus."
 pubDate: 'May 23 2025'
 heroImage: '/blog/msbuild2025.png'
 author: tavobarrientos
