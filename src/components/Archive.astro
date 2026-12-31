@@ -1,0 +1,29 @@
+---
+// The article list shared by /blog, its later pages and the topic pages:
+// chapter, topic links, rows, and page links when there are more pages.
+import type { CollectionEntry } from 'astro:content';
+import PageHero from './PageHero.astro';
+import Pagination from './Pagination.astro';
+import PostRow from './PostRow.astro';
+import TopicFilter from './TopicFilter.astro';
+import type { LineInfo } from '../data/lines';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	/** Topic of the page. Left out on the full list. */
+	topic?: LineInfo;
+	currentPage?: number;
+	totalPages?: number;
+}
+
+const { posts, topic, currentPage = 1, totalPages = 1 } = Astro.props;
+---
+
+<PageHero variant="archive" title={topic?.name ?? 'All articles'} lead={topic?.blurb} />
+<div class="wrap max-w-[65rem]">
+	<TopicFilter active={topic?.id} />
+	<ul role="list">
+		{posts.map((post, i) => <PostRow post={post} eager={i < 2} />)}
+	</ul>
+	<Pagination currentPage={currentPage} totalPages={totalPages} />
+</div>

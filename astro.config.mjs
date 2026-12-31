@@ -4,8 +4,6 @@ import sitemap from '@astrojs/sitemap';
 
 import tailwindcss from '@tailwindcss/vite';
 
-import icon from 'astro-icon';
-
 // https://astro.build/config
 export default defineConfig({
   site: 'https://barrientos.io',
@@ -24,8 +22,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/hidden-page'),
       changefreq: 'weekly',
       lastmod: new Date(),
-    }), 
-    icon()
+    }),
   ],
 
   markdown: {

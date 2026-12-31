@@ -19,6 +19,8 @@ const blog = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
+		// Language the post is written in
+		lang: z.enum(['en', 'es']).default('en'),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
 		heroImage: z.string().optional(),
@@ -26,7 +28,7 @@ const blog = defineCollection({
 		// transform, yielding the bare string instead of { collection, id }.
 		// .prefault() applies on the input side, so the transform still runs.
 		author: reference('authors').prefault('tavobarrientos'),
-		// Which line(s) of the site's network map this post sits on (see src/data/lines.ts).
+		// The post's topic or topics (see src/data/lines.ts).
 		// One id, or a list when the post covers several topics; the first is its main line.
 		line: z
 			.union([LineEnum, z.array(LineEnum).min(1)])
@@ -47,6 +49,8 @@ const projects = defineCollection({
 		title: z.string(),
 		description: z.string(),
 		heroImage: z.string().optional(),
+		// CSS object-position: the part of heroImage a cropped frame shows
+		heroPosition: z.string().optional(),
 		images: z.array(z.string()).optional(),
 		links: z.object({
 			github: z.url().optional(),

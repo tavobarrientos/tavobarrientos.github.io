@@ -1,0 +1,39 @@
+/* The About page (about.astro, Milestones.astro): what utilities cannot reach */
+@layer components {
+  /* Paragraphs whose links come from about.json */
+  .about-text {
+    color: var(--copy);
+    font-size: clamp(1.075rem, 1.36vw, 1.235rem);
+    line-height: 1.62;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+
+  .about-text a {
+    color: var(--action);
+    text-decoration: underline 1px color-mix(in srgb, currentColor 60%, transparent);
+    text-underline-offset: 0.18em;
+  }
+
+  .about-text a:hover {
+    color: var(--ink);
+  }
+
+  /* The rail through the years: across, or down the side on phones */
+  .milestones::before {
+    content: "";
+    position: absolute;
+    inset: 0.75rem 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--action), var(--edge) 43%, var(--edge) 93%, transparent);
+  }
+
+  @media (max-width: 760px) {
+    .milestones::before {
+      inset: 0.78rem auto 0 0;
+      width: 1px;
+      height: auto;
+      background: linear-gradient(var(--action), var(--edge) 35%, var(--edge) 90%, transparent);
+    }
+  }
+}

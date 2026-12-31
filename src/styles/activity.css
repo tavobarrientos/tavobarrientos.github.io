@@ -1,0 +1,233 @@
+/* GitHub contribution calendar on the home page: chart, settings, phone sheet.
+   Also the intro spacing that makes room for it. */
+/* Keep the chart in the text column while leaving the flight controls clear. */
+.flight .intro{padding-block:calc(var(--header) + min(8.8svh,7rem)) calc(var(--header) + 2rem)}
+.gh{
+  --zero:#a7c4e336;--accent:#66e6ff;
+  --a1:#488ac9;--a2:#51b8ed;--a3:#59dfff;--a4:#b6fbff;
+  --cell-gap:clamp(1.5px,.163vw,3px);
+  --plot-h:clamp(3.45rem,4.36vw,4.72rem);
+  position:relative;pointer-events:auto;width:clamp(23rem,34vw,36rem);
+  text-align:left;margin-top:clamp(.55rem,2.55svh,2.4rem);color:#f4f9ff;
+  font-size:.94rem;line-height:1.26;letter-spacing:-.014em;isolation:isolate;
+}
+.gh::before{
+  content:'';position:absolute;inset:-16% -10% -22%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side at center,#041434b3 46%,transparent 100%);
+  transform:scale(1.3,1.12);
+}
+.gh-heading{display:flex;gap:.36rem;justify-content:space-between;align-items:center;white-space:nowrap}
+.gh-heading>a,.gh-open{display:inline-flex;align-items:center;min-height:2.75rem}
+.gh-heading>a{font-weight:490;gap:.34em;letter-spacing:-.02em}
+.gh-heading>a:hover{color:var(--a4)}
+.gh-heading strong{font-size:1.15em;font-weight:670;letter-spacing:-.036em;font-variant-numeric:tabular-nums}
+.gh-open{display:none}
+.gh-ready .gh-open{display:inline-flex}
+.gh-open{font-size:.9rem;gap:.7em;font-weight:515;letter-spacing:-.01em}
+.gh-open{padding-inline:.6rem;margin-right:-.6rem;position:relative}
+.gh-open:before{content:"";position:absolute;inset:.3rem .04rem;border-radius:.6rem;z-index:-1;transition:background .24s}
+.gh-open:hover:before,.gh-open[aria-expanded=true]:before{background:#eafaff21}
+.gh-plot{position:relative;margin-top:.16rem}
+.gh-plot[tabindex]{touch-action:pan-y pinch-zoom}
+.gh-cells{
+  display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows:repeat(7,1fr);gap:var(--cell-gap);
+  height:var(--plot-h);position:relative;user-select:none;-webkit-user-select:none;cursor:crosshair
+}
+/* Sweep on load and when a different time range or chart type is selected. */
+@media (prefers-reduced-motion:no-preference){
+  .gh-cells{animation:gh-light-up 1.1s cubic-bezier(.28,.16,.58,.96) .12s backwards}
+  @keyframes gh-light-up{
+    from,to{
+      mask-image:linear-gradient(to right,#000 44%,rgb(0 0 0 / .18) 53%);
+      mask-size:230% 100%;
+      mask-repeat:no-repeat
+    }
+    from{mask-position:100% 0}
+    to{mask-position:0 0}
+  }
+}
+.gh-cells i{display:block;background-color:var(--zero);border-radius:min(2px,.14vw);pointer-events:none}
+.gh-cells i:first-child{grid-row-start:var(--first)}
+.gh-cells .l1{background-color:var(--a1)}
+.gh-cells .l2{background-color:var(--a2)}
+.gh-cells .l3{background-color:var(--a3)}
+.gh-cells .l4{background-color:var(--a4);box-shadow:0 0 7px color-mix(in srgb,var(--a4) 34%,transparent)}
+.gh-cells i[data-current]{outline:1.5px solid currentColor;outline-offset:1px;position:relative;z-index:1}
+.gh[data-view=weekly] .gh-cells{grid-template-rows:1fr;align-items:end}
+.gh[data-view=weekly] .gh-cells i{
+  grid-row:1;background:linear-gradient(0deg,var(--a1),var(--a3) 73%,var(--a4));
+  min-height:3px;border-radius:3px 3px 1px 1px
+}
+.gh[data-view=weekly] .gh-cells i.l0{background:var(--zero);min-height:2px}
+.gh[data-months="3"] .gh-cells,.gh[data-months="6"] .gh-cells{column-gap:calc(var(--cell-gap) * 1.4)}
+.gh-axis{position:relative;height:1.6rem;pointer-events:none;color:#d9e9ff;text-shadow:0 1px 5px #05103180}
+.gh-axis span{position:absolute;bottom:0;font-size:.79rem;font-weight:475;transform:translateX(-7%)}
+.gh-tip:not([hidden]){
+  background:#f4f8ff;color:#071936;pointer-events:none;position:absolute;z-index:1;width:max-content;
+  bottom:calc(100% + .35rem);left:var(--x);translate:clamp(calc(0px - var(--x)), -50%,calc(var(--width) - var(--x) - 100%)) 0;
+  font-size:.86rem;font-weight:580;padding:.62rem .85rem;border-radius:.58rem;
+  box-shadow:0 .375rem 1.5rem #040e2945;white-space:nowrap
+}
+.gh:has(.gh-open[aria-expanded="true"]){z-index:2}
+.gh-close{position:absolute;right:.4rem;top:.37rem;width:2.62rem;height:2.62rem;display:grid;place-items:center;color:var(--soft)}
+.gh-close:hover{color:var(--ink)}
+.gh-settings:not([hidden]){
+  display:block;position:absolute;right:0;bottom:calc(100% - .05rem);z-index:4;
+  width:min(21rem,100%);padding:1.15rem 1.15rem .42rem;border-radius:1rem;
+  color:var(--ink);background:var(--surface);border:1px solid var(--edge);
+  box-shadow:0 16px 70px #020b2752,0 3px 12px #04153426
+}
+.gh-settings.gh-below:not([hidden]){bottom:auto;top:calc(100% + .55rem)}
+.gh-settings.gh-compact:not([hidden]){
+  position:fixed;top:calc(50% + var(--header) / 2);left:50%;translate:-50% -50%;right:auto;bottom:auto;
+  max-height:calc(100svh - var(--header) - 1.25rem);width:min(21rem,100vw - 1.5rem);overflow:auto;
+}
+.gh-settings fieldset{min-width:0}
+.gh-settings legend{font-weight:625;font-size:.91rem;padding-bottom:.58rem}
+.gh-settings fieldset+fieldset{margin-top:1.1rem}
+.gh-options,.gh-options button,.gh-palette :is(div,button,span),.gh-fresh,.gh-refresh{display:flex;align-items:center}
+.gh-options{gap:.16rem;border-radius:.66rem;background:var(--tint);padding:.18rem}
+.gh-options button{flex:1;justify-content:center;white-space:nowrap;min-height:2.45rem;border-radius:.5rem;gap:.42rem;font-size:.875rem;color:var(--copy);font-weight:535}
+.gh-options button:hover{color:var(--action)}
+.gh-options button[aria-pressed=true]{background:var(--ink);color:var(--page);font-weight:620}
+.gh-palette legend{float:left;line-height:2.6rem;padding:0}
+.gh-palette div{justify-content:flex-end;gap:.1rem}
+.gh-palette button,.gh-refresh{width:2.72rem;height:2.72rem;justify-content:center}
+.gh-palette span{width:1.42rem;height:1.42rem;border-radius:50%;background:var(--accent);justify-content:center;color:#082044}
+.gh-palette button[aria-pressed=true] span{outline:1.5px solid var(--accent);outline-offset:3px}
+.gh-palette button[aria-pressed=false] svg{display:none}
+.gh-palette button:hover span{box-shadow:0 0 0 4px var(--tint)}
+.gh-fresh{border-top:1px solid var(--edge);justify-content:space-between;margin-top:.78rem;padding-top:.25rem;gap:.2rem;font-size:.845rem;color:var(--soft)}
+.gh-refresh{margin-right:-.32rem;flex-shrink:0}
+.gh-refresh:hover{color:var(--action)}
+.gh-refresh:disabled svg{animation:gh-refresh .85s linear infinite}
+@keyframes gh-refresh{to{transform:rotate(360deg)}}
+.gh [data-color=sky]{--accent:#50cefa}
+.gh[data-color=green],.gh [data-color=green]{--accent:#53e9a2;--a1:#2e976f;--a2:#37c987;--a3:#5ceba7;--a4:#c0ffcf}
+.gh[data-color=violet],.gh [data-color=violet]{--accent:#bc9aff;--a1:#8a71cf;--a2:#b192fb;--a3:#dab0fc;--a4:#ffdbfc}
+.gh[data-color=amber],.gh [data-color=amber]{--accent:#ffb557;--a1:#c57c48;--a2:#ffab52;--a3:#ffce80;--a4:#fff0b4}
+[data-theme=light] .gh{--zero:#0d387326;--a1:#4184bd;--a2:#0f65ac;--a3:#074387;--a4:#021d5c;color:#091f42}
+[data-theme=light] .gh[data-color=green]{--a1:#449f78;--a2:#137e54;--a3:#076043;--a4:#04352a}
+[data-theme=light] .gh[data-color=violet]{--a1:#9c76d5;--a2:#754dc4;--a3:#61329f;--a4:#380066}
+[data-theme=light] .gh[data-color=amber]{--a1:#c68135;--a2:#bb5c1f;--a3:#9c3c15;--a4:#762306}
+[data-theme=light] .gh:before{background:radial-gradient(ellipse closest-side,#f4faffbf 40%,transparent)}
+[data-theme=light] .gh-axis{color:#122c4c;text-shadow:none}
+[data-theme=light] .gh-open:hover:before,[data-theme=light] .gh-open[aria-expanded=true]:before{background:#fff7}
+[data-theme=light] .gh-tip{background:#0c244d;color:white}
+@media(max-width:1200px){
+ .gh{width:38vw;min-width:22rem;--plot-h:4.94vw}
+}
+@media(max-width:1050px){
+ .gh[data-months="12"] .gh-axis span:nth-child(even){display:none}
+ .gh{font-size:.905rem;--plot-h:max(2.7rem,5vw)}
+}
+@media(max-width:899px){
+ .gh{width:max(42vw,19.5rem);min-width:0}
+}
+@media(max-height:810px){
+ .flight .intro{padding-block:calc(var(--header) + 1.5rem) calc(var(--header) + 2rem)}
+ .gh{margin-top:1.45svh;--plot-h:clamp(3rem,5.1vw,7.8svh);--cell-gap:2px}
+ .gh-axis{height:1.38rem}
+}
+@media(max-height:705px) and (orientation:landscape){
+ .flight .intro{padding-block:calc(var(--header) + .65rem) 5.8rem}
+ .gh{margin-top:.2rem;--plot-h:3rem;--cell-gap:1.6px}
+ .gh-axis{height:1.22rem}
+ .gh-plot{margin-top:0}
+ .front .intro .social{margin-top:.6rem}
+ .intro p{margin-top:.85rem}
+}
+@media(max-aspect-ratio:4/5),(max-width:700px) and (orientation:portrait){
+ .flight .intro{padding-block:max(calc(var(--header) + 1rem),13svh) 0}
+ .front .intro .social{margin-top:1.5svh}
+ .intro p{margin-top:2.1svh}
+}
+@media(max-height:730px) and (orientation:portrait){
+ .flight .intro{padding-top:calc(var(--header) + 1.6svh)}
+ .intro h1{font-size:clamp(2.7rem,7.65svh,3.6rem)}
+ .intro p{margin-top:1.4svh}
+ .front .intro .social{margin-top:.75svh}
+}
+@media(max-height:615px) and (orientation:landscape){
+ .flight .intro{padding-block:4.24rem 4rem}
+ .gh{width:clamp(15.75rem,42vw,25.5rem);--plot-h:2.45rem;--cell-gap:1.45px}
+ .gh-heading>a,.gh-open{min-height:2.14rem}
+ .front .intro .social{margin-top:.08rem}
+ .intro p{margin-top:.4rem}
+ .gh-axis{display:none}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .flight .intro{padding-block:3.66rem 3.4rem}
+ .intro h1{font-size:clamp(2rem,9.8svh,2.9rem)}
+ .intro p{font-size:.95rem;line-height:1.27;max-width:43vw;margin-top:.2rem}
+ .gh{margin-top:0;--plot-h:2.08rem}
+ .gh-open,.gh-heading>a{min-height:1.94rem}
+}
+
+/* Keep access to contributions on the existing social row on narrow screens. */
+.gh-trigger{display:none}
+@media(max-width:760px),(max-aspect-ratio:4/5),(max-width:1024px) and (max-height:615px){
+ .intro>.gh{display:none}
+ .front .intro .social{gap:clamp(0px,calc(4vw - .85rem),.36rem)}
+ .js .gh-trigger{
+   display:inline-flex;align-items:center;min-height:2.75rem;gap:.5rem;
+   font-size:.9rem;font-weight:570;letter-spacing:-.02em;white-space:nowrap;
+   padding-right:.36rem;border-radius:.4rem
+ }
+ .gh-trigger::before{
+   content:"";width:1px;height:1.2rem;background:currentColor;opacity:.28;
+   margin-inline:.32rem .48rem
+ }
+ .gh-trigger svg,.gh-trigger:hover{color:var(--action)}
+ .gh-trigger:active{opacity:.74}
+}
+@media(max-width:385px),(max-width:800px) and (orientation:landscape){
+ .gh-prefix{display:none}
+ .gh-trigger>span::first-letter{text-transform:uppercase}
+}
+.gh-dialog h2,.gh-dialog>header button{display:flex;align-items:center}
+.gh-dialog h2{font-size:1.15rem;font-weight:645;gap:.6rem;letter-spacing:-.035em}
+.gh-dialog>header button{width:2.75rem;height:2.75rem;justify-content:center;margin-right:-.6rem;border-radius:50%}
+.gh-dialog>header button:hover{background:var(--tint)}
+.gh-dialog :focus-visible{outline:2px solid var(--action);outline-offset:1px}
+.gh-dialog .gh{
+ width:100%;min-width:0;margin:0;padding:.85rem var(--pad) .45rem;
+ --plot-h:4.9rem;--cell-gap:1.4px
+}
+.gh-dialog .gh::before,.gh-dialog :is(.gh-long,.gh-close,.gh-open){display:none}
+.gh-dialog .gh-heading a{gap:.5rem;color:var(--copy);font-weight:470;min-height:2.75rem}
+.gh-dialog .gh-heading strong{font-size:1.8rem;color:var(--ink)}
+.gh-dialog .gh-heading a:hover strong{color:var(--action)}
+/* Reserve equal space for both views so the buttons stay under the fingertip. */
+.gh-dialog .gh-plot{display:grid;align-content:center;height:calc(var(--plot-h) + 1.45rem);margin-block:.6rem 1.3rem}
+.gh-dialog .gh[data-view=calendar][data-months="12"] .gh-cells{height:clamp(2.65rem,12vw,3.25rem)}
+.gh-dialog .gh[data-view=calendar] i{border-radius:1px}
+.gh-dialog .gh:is([data-months="3"],[data-months="6"],[data-view=weekly]){--cell-gap:2px}
+.gh-dialog .gh-axis{display:block;height:1.45rem;color:var(--soft);text-shadow:none}
+.gh-dialog .gh-axis span{font-size:.76rem}
+.gh-dialog .gh-tip:not([hidden]){font-size:.8125rem;padding:.6rem;max-width:100%;text-align:center;white-space:normal}
+.gh-dialog .gh-settings:not([hidden]){
+ position:static;width:100%;padding:0;border:0;border-radius:0;box-shadow:none
+}
+.gh-dialog .gh-options button{min-height:2.75rem}
+.gh-dialog .gh-palette button,.gh-dialog .gh-refresh{width:2.75rem;height:2.75rem}
+@media(max-width:360px){
+ .gh-dialog .gh-options button{font-size:.82rem;gap:.23rem}
+}
+@media(max-height:600px){
+ .gh-dialog .gh{--plot-h:4.25rem;padding-block:.55rem .25rem}
+ .gh-dialog .gh-plot{margin-block:.35rem 1rem}
+ .gh-dialog .gh-settings fieldset+fieldset{margin-top:.8rem}
+}
+@media(max-height:560px) and (min-width:660px){
+ .gh-dialog{width:min(46rem,100%);--pad:1.1rem}
+ .gh-dialog .gh{display:grid;grid-template-columns:1fr 1fr;column-gap:1.65rem;grid-template-rows:auto 1fr}
+ .gh-dialog .gh-settings:not([hidden]){grid-area:1 / 2 / 3}
+ .gh-dialog .gh-settings fieldset+fieldset{margin-top:.55rem}
+ .gh-dialog .gh-fresh{margin-top:.4rem}
+}
+
+/* Nothing to show until the calendar arrives, or without JavaScript. */
+html:not(.js) .gh{display:none}
+.gh:not(.gh-ready) :is(.gh-heading,.gh-axis){visibility:hidden}

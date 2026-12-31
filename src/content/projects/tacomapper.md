@@ -2,6 +2,7 @@
 title: "TacoMapper"
 description: "A lightweight C# library for mapping one .NET object to another."
 heroImage: '/blog/tacomapper.png'
+heroPosition: 'left'
 links:
   github: "https://github.com/tavobarrientos/TacoMapper"
   website: "https://barrientos.io/TacoMapper"

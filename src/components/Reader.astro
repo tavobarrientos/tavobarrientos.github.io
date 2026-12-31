@@ -1,0 +1,78 @@
+---
+// Wraps a rendered post or project: contents list, text size, copy link,
+// reading progress, code tools and image zoom. Behaviour in scripts/reader.ts.
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+import SocialShare from './SocialShare.astro';
+
+interface Props {
+	/** From `render(entry)`. */
+	headings?: MarkdownHeading[];
+	lang?: 'en' | 'es';
+	/** False when the entry has no text: leaves just the toolbar. */
+	hasBody?: boolean;
+}
+const { headings = [], lang = 'en', hasBody = true } = Astro.props;
+const es = lang === 'es';
+
+// The contents list the sections, at whatever level the post starts them
+const sections = headings.filter((h) => h.depth > 1);
+const top = Math.min(...sections.map((h) => h.depth));
+const contents = sections.filter((h) => h.depth === top);
+---
+
+<div class="reading" data-reading>
+	<div class="read-progress" aria-hidden="true"></div>
+	<div class="reader-top">
+		{
+			contents.length > 1 ? (
+				<details class="index-list">
+					<summary><Icon name="list" size={19} />{es ? 'Contenido' : 'On this page'}</summary>
+					<nav aria-label={es ? 'Contenido del artículo' : 'Table of contents'}>
+						{contents.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+					</nav>
+				</details>
+			) : (
+				<span />
+			)
+		}
+		<div class="flex items-center gap-0.5 font-semibold">
+			{
+				hasBody && (
+					<div class="flex items-center gap-0.5" role="group" aria-label={es ? 'Tamaño del texto' : 'Text size'}>
+						<button type="button" class="tool" data-text-size="-1" title={es ? 'Reducir texto' : 'Smaller text'} aria-label={es ? 'Reducir tamaño del texto' : 'Decrease text size'}>
+							<Icon name="minus" size={17} />
+						</button>
+						<span aria-hidden="true">Aa</span>
+						<button type="button" class="tool" data-text-size="1" title={es ? 'Ampliar texto' : 'Larger text'} aria-label={es ? 'Aumentar tamaño del texto' : 'Increase text size'}>
+							<Icon name="plus" size={17} />
+						</button>
+					</div>
+				)
+			}
+			<SocialShare lang={lang} />
+		</div>
+	</div>
+	<div role="status" class="reader-feedback"></div>
+	{hasBody && <div class="prose" data-top={contents.length ? top : undefined}><slot /></div>}
+	<dialog id="illustration" aria-label={es ? 'Ampliar imagen' : 'Enlarge image'}>
+		<div class="image-controls">
+			<button type="button" class="tool" aria-label={es ? 'Alejar' : 'Zoom out'} data-zoom="-1"><Icon name="minus" size={20} /></button>
+			<button type="button" class="tool" aria-label={es ? 'Acercar' : 'Zoom in'} data-zoom="1"><Icon name="plus" size={20} /></button>
+			<button type="button" class="tool" aria-label={es ? 'Cerrar' : 'Close image'} data-zoom-close><Icon name="x" size={23} /></button>
+		</div>
+		<div class="enlargement" tabindex="0"><div></div></div>
+	</dialog>
+	<template data-code-tools>
+		<button class="copy-code wrap-code" type="button" aria-pressed="false" title={es ? 'Ajustar líneas' : 'Wrap lines'} aria-label={es ? 'Ajustar líneas' : 'Wrap lines'}>
+			<Icon name="wrap-text" size={18} />
+		</button>
+		<button class="copy-code" type="button" data-copy-code>
+			<Icon name="copy" size={16} class="initial" /><Icon name="check" size={16} class="success" /><span>{es ? 'Copiar' : 'Copy'}</span>
+		</button>
+	</template>
+</div>
+
+<script>
+	import '../scripts/reader';
+</script>

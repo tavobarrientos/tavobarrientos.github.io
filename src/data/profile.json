@@ -24,6 +24,9 @@
       }
     ]
   },
+  "home": {
+    "intro": "I write about what I build in .NET, from\u00a0AI\u00a0agents to a Game\u00a0Boy emulator."
+  },
   "about": {
     "intro": "I'm a software engineer with over 15 years of experience designing and delivering scalable applications and intelligent systems. My work ranges from enterprise web platforms to production AI solutions, and the goal is always the same: technology that delivers measurable business value.",
     "highlights": [

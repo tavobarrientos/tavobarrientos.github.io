@@ -12,9 +12,9 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'projects'>;
 
 const project = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 ---
 
-<ProjectLayout {...project.data} slug={project.id}>
+<ProjectLayout {...project.data} slug={project.id} headings={headings}>
 	<Content />
 </ProjectLayout>

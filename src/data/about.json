@@ -1,0 +1,50 @@
+{
+  "lead": "I’m Gustavo Barrientos. I build AI agents with C# and .NET. I write in English and Spanish about what I learn along the way.",
+  "story": [
+    "My first console was a Nintendo Entertainment System. I wanted to know what happened between pressing A and seeing a character jump. That’s what got me into programming.",
+    "In 2007, I was writing C# for an ASP.NET Web Forms application backed by SQL Server. Over the years I’ve led backend teams, moved applications to Azure and built APIs for web and mobile apps. In 2024, I <a href=\"/blog/ai-102/\">earned my Azure AI Engineer certification</a>.",
+    "These days, I work on what an AI agent needs to know before it takes action. I still make time for old consoles, too. AI helped me dig through decades of hardware documentation so I could finally <a href=\"/blog/how-emulators-work/\">write an emulator of my own</a>."
+  ],
+  "resume": "/cv/gustavo-barrientos-cv.pdf",
+  "milestones": [
+    {
+      "year": "2015",
+      "title": "A Raspberry Pi in an NES",
+      "href": "/blog/construyendo-nes-raspberry/",
+      "image": "/blog/nes/2.JPG",
+      "alt": "My open NES with the original controller ports still wired up",
+      "text": "I used the cartridge mechanism from a dead NES to fix another one. The spare case was just the right size for a Raspberry Pi. I even got the original controllers working."
+    },
+    {
+      "year": "2025",
+      "title": "A week at Microsoft Build",
+      "href": "/blog/microsoft-build-2025/",
+      "image": "/blog/build/ms_campus.jpg",
+      "alt": "Standing beside the Microsoft sign on campus after Build",
+      "text": "In Seattle I watched GitHub Copilot tackle an issue with little more than a rough mockup. After the last keynote, I made a detour to the Microsoft campus."
+    },
+    {
+      "year": "2026",
+      "title": "A Game Boy in C#",
+      "href": "/projects/acidboy/",
+      "image": "/blog/acidboy/banner-dark.png",
+      "position": "46%",
+      "alt": "AcidBoy banner with a handheld console, the emulator’s name and a pixel art landscape",
+      "text": "I built AcidBoy to keep Game Boy games playable as the original hardware wears out. It even emulates the link cable over a network. A win only counts when both players’ emulators agree on the result."
+    }
+  ],
+  "questions": [
+    {
+      "title": "If billing goes down, who needs to know?",
+      "text": "An agent has to trace which services depend on billing and which teams own them. I built <a href=\"/blog/memoria-grafo-agent-framework-relate/\" hreflang=\"es\">a graph memory provider for Microsoft Agent Framework</a> so the agent can follow those connections in a single local file."
+    },
+    {
+      "title": "When is a smaller model enough?",
+      "text": "Looking up an order is a very different job from tracking down a race condition. I’m exploring how to <a href=\"/blog/multi-agent-model-routing-langchain/\">route each request to the right agent and model</a> in TypeScript with LangChain and LangGraph."
+    }
+  ],
+  "contact": {
+    "before": "I work with teams directly and through",
+    "after": ", my software company. If you’re adding an agent to an existing product, tell me what it needs to do and where you’re stuck. I’m always happy to hear about a stubborn emulator bug, too."
+  }
+}

@@ -1,44 +1,46 @@
 ---
-// Compact article card with artwork, used for related posts and the
-// previous/next pair at the end of an article.
-import { linesOf, type LineField } from '../data/lines';
+// A post under "Keep reading": artwork, date and minutes, title.
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import OptimizedImage from './OptimizedImage.astro';
+import ReadingTime from './ReadingTime.astro';
 
 interface Props {
-	post: {
-		id: string;
-		data: { title: string; pubDate: Date; heroImage?: string; line?: LineField };
-	};
-	label?: string;
+	post: CollectionEntry<'blog'>;
+	/** Language of the page the card is on. */
+	lang?: 'en' | 'es';
 }
 
-const { post, label } = Astro.props;
-const lines = linesOf(post.data.line);
-const line = lines[0];
-const date = post.data.pubDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const { post, lang } = Astro.props;
+const { title, heroImage, pubDate } = post.data;
+const frame = 'aspect-[1.82] rounded-[.73rem] bg-tint';
 ---
 
-<a href={`/blog/${post.id}/`} class={`line-${line.id} block`}>
-	<div class="zoom-frame aspect-[16/10] rounded-md bg-surface">
+<article class="min-w-0">
+	<a href={`/blog/${post.id}/`} class="group block">
 		{
-			post.data.heroImage && (
-				<img
-					src={post.data.heroImage}
+			heroImage ? (
+				<OptimizedImage
+					src={heroImage}
 					alt=""
-					width="640"
-					height="400"
-					loading="lazy"
-					decoding="async"
-					class="h-full w-full object-cover"
+					class={frame}
+					imgClass="transition-[scale] duration-500 ease-glide group-hover:scale-[1.045]"
 				/>
+			) : (
+				<div class={frame} />
 			)
 		}
-	</div>
-	<p class="mt-4 flex items-center gap-3">
-		{label && <span class="data-label">{label}</span>}
-		{lines.map((l) => <span class={`line-chip line-${l.id}`}>{l.name}</span>)}
-		<time datetime={post.data.pubDate.toISOString()} class="data-label">{date}</time>
-	</p>
-	<p class="mt-2 font-display text-lg font-semibold leading-snug text-ink">
-		<span class="draw-underline">{post.data.title}</span>
-	</p>
-</a>
+		<div
+			class="mt-4 mb-[.55rem] flex flex-wrap items-center gap-y-1 text-[.915rem] text-soft phone:mt-[.94rem] [&_time]:after:mx-[.65rem] [&_time]:after:inline-block [&_time]:after:size-[.2rem] [&_time]:after:rounded-full [&_time]:after:bg-soft [&_time]:after:align-middle"
+		>
+			<FormattedDate date={pubDate} lang={lang} />
+			<ReadingTime body={post.body} lang={lang} />
+		</div>
+		<h3
+			lang={post.data.lang}
+			class="font-display text-[length:clamp(1.23rem,1.69vw,1.58rem)] leading-[1.22] font-[670] tracking-[-.033em] group-hover:text-action phone:text-[1.36rem]"
+		>
+			{title}
+		</h3>
+	</a>
+</article>

@@ -1,0 +1,20 @@
+---
+// Opens the contribution chart as a sheet. Shown on narrow screens only, at the
+// end of the profile links; GitHubActivity must be on the same page.
+---
+
+<button
+	type="button"
+	class="gh-trigger"
+	aria-haspopup="dialog"
+	aria-controls="gh-dialog"
+	aria-label="GitHub activity"
+	disabled
+>
+	<svg viewBox="0 0 23 17" width="23" height="17" aria-hidden="true" fill="currentColor">
+		<path opacity=".25" d="M0 0h5v5H0zM12 0h5v5h-5zM6 6h5v5H6zM18 12h5v5h-5z"></path>
+		<path opacity=".6" d="M6 0h5v5H6zM0 6h5v5H0zM18 6h5v5h-5zM12 12h5v5h-5z"></path>
+		<path d="M18 0h5v5h-5zM12 6h5v5h-5zM0 12h5v5H0zM6 12h5v5H6z"></path>
+	</svg>
+	<span><span class="gh-prefix">GitHub </span>activity</span>
+</button>

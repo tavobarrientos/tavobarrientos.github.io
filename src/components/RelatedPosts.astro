@@ -1,27 +1,32 @@
 ---
-import { getEntries, type CollectionEntry } from 'astro:content';
+// "Keep reading" at the end of a post: the three posts closest to it. Shared
+// topics count most, then the same language, then the newest.
+import { getCollection, type CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
+import { hasLine, linesOf } from '../data/lines';
 
-const { related } = Astro.props;
+interface Props {
+	post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { lang, line } = post.data;
 
-const relatedPosts = ((await getEntries(related)) as CollectionEntry<'blog'>[]).filter(
-	(p) => p && !p.data.hidden
-);
+const score = ({ data }: CollectionEntry<'blog'>) =>
+	linesOf(line).filter((topic) => hasLine(data.line, topic.id)).length * 4 + Number(data.lang === lang);
+
+const related = (await getCollection('blog', (other) => !other.data.hidden && other.id !== post.id))
+	.sort((a, b) => score(b) - score(a) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
 ---
 
-{
-	relatedPosts.length > 0 && (
-		<section aria-labelledby="related-heading">
-			<h2 id="related-heading" class="text-2xl font-semibold md:text-3xl">
-				Related articles
-			</h2>
-			<ul class="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
-				{relatedPosts.map((post) => (
-					<li data-reveal>
-						<PostCard post={post} />
-					</li>
-				))}
-			</ul>
-		</section>
-	)
-}
+<div class="wrap">
+	<section aria-labelledby="more" class="mt-[clamp(3.5rem,6vw,5rem)] border-t border-edge pt-[2.55rem]">
+		<div class="section-head">
+			<h2 id="more">{lang === 'es' ? 'Sigue leyendo' : 'Keep reading'}</h2>
+			<a href="/blog/" class="text-link">{lang === 'es' ? 'Ver artículos' : 'All articles'}</a>
+		</div>
+		<div class="grid grid-cols-3 gap-[clamp(1.375rem,2.13vw,1.9rem)] phone:grid-cols-1 phone:gap-8">
+			{related.map((other) => <PostCard post={other} lang={lang} />)}
+		</div>
+	</section>
+</div>

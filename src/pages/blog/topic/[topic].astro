@@ -2,10 +2,8 @@
 // Every post in one topic, newest first. One page per topic that has posts.
 import Layout from '../../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import PostRow from '../../../components/PostRow.astro';
+import Archive from '../../../components/Archive.astro';
 import SchemaOrg from '../../../components/SchemaOrg.astro';
-import PageHero from '../../../components/PageHero.astro';
-import TopicFilter from '../../../components/TopicFilter.astro';
 import { LINES, hasLine } from '../../../data/lines';
 
 export async function getStaticPaths() {
@@ -23,22 +21,14 @@ export async function getStaticPaths() {
 }
 
 const { line, posts } = Astro.props;
-const pageTitle = `${line.name} | Blog | Gustavo Barrientos`;
+const pageTitle = `${line.name} | Blog`;
 const pageDescription = `Articles about ${line.name}: ${line.blurb}`;
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} fullBleed>
 	<Fragment slot="head">
 		<SchemaOrg title={pageTitle} description={pageDescription} type="WebPage" />
 	</Fragment>
 
-	<PageHero slot="hero" title={line.name} lead={line.blurb} />
-
-	<TopicFilter active={line.id} />
-
-	<section class="mb-12">
-		<ul class="divide-y divide-line border-y border-line" data-stagger>
-			{posts.map((post) => <PostRow post={post} />)}
-		</ul>
-	</section>
+	<Archive posts={posts} topic={line} />
 </Layout>

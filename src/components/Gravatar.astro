@@ -1,10 +1,18 @@
 ---
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto';
 import { Image } from 'astro:assets';
 
-const { email, size = 80, defaultImage = 'identicon', alt='' } = Astro.props;
+interface Props {
+	email: string;
+	size?: number;
+	defaultImage?: string;
+	alt?: string;
+	class?: string;
+}
+
+const { email, size = 80, defaultImage = 'identicon', alt = '', class: className } = Astro.props;
 const hash = createHash('md5').update(email.trim().toLowerCase()).digest('hex');
-const gravatarUri = `https://www.gravatar.com/avatar/${hash}?s=${size}&d=${defaultImage}`;
+const src = `https://www.gravatar.com/avatar/${hash}?s=${size * 2}&d=${defaultImage}`;
 ---
 
-<Image src={gravatarUri} alt={alt} width={size} height={size} style="border-radius: 50%" loading="eager" />
+<Image src={src} alt={alt} width={size} height={size} class:list={['rounded-full', className]} loading="eager" />

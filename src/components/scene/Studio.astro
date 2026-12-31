@@ -1,0 +1,154 @@
+---
+import Workflow from './Workflow.astro'
+import {tasks, tokenize} from '../../scripts/scene/tasks.mjs'
+
+/* Everything lives in the illustration's coordinate system. Sample the left and
+   right monitor edges separately so each row follows the screen's perspective. */
+function row(y:number) {
+  const v=y/170
+  return 'matrix('+[(251+7*v)/250,(-16+20*v)/250,-.082,1,1002-17*v,420+164*v].join(' ')+')'
+}
+const firstTask=tasks[0]
+
+---
+<div class="studio" aria-hidden="true">
+  <div class="workdesk">
+    <canvas class="desk-shadows" width="1" height="1"></canvas>
+    <canvas class="reflections" width="1" height="1"></canvas>
+    <canvas class="screen-bounce" width="1" height="1"></canvas>
+    <canvas class="agent-shadows" width="1" height="1"></canvas>
+    <svg viewBox="0 0 1672 941" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="tty" x1="1008" y1="419" x2="1236" y2="579" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#102044"/><stop offset="1" stop-color="#10132e"/>
+        </linearGradient>
+        <linearGradient id="panel-blue" x1="0" x2="1" y1=".55" y2=".3">
+          <stop stop-color="#131e3a"/><stop offset="1" stop-color="#171d35"/>
+        </linearGradient>
+        <radialGradient id="panel-lamp" cx="1" cy="0" r="1">
+          <stop stop-color="#ef8956" stop-opacity=".42"/><stop offset=".32" stop-color="#a04832" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#ae5158" stop-opacity="0"/>
+        </radialGradient>
+        <path id="panel-face" d="M58 62L549 27L534 418L36 409Z"/>
+        <linearGradient id="reflector" x2=".16" y2="1">
+          <stop stop-color="#060e22"/><stop offset=".6" stop-color="#13223c"/><stop offset="1" stop-color="#364a65"/>
+        </linearGradient>
+        <radialGradient id="filament" cy=".3">
+          <stop stop-color="#fffffb"/><stop offset=".52" stop-color="#fff3c7"/><stop offset="1" stop-color="#ffbc69"/>
+        </radialGradient>
+        <radialGradient id="lamp-bloom">
+          <stop stop-color="#ffbb54" stop-opacity=".68"/><stop offset=".45" stop-color="#ff9637" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#ff9c3f" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="rim"><ellipse rx="80" ry="18.5"/></clipPath>
+      </defs>
+
+      <!-- The two paintings share the same lamp, tilted toward the keyboard. -->
+      <g transform="translate(1503 360) rotate(14)">
+        <g class="bulb-cold">
+          <ellipse rx="81.5" ry="20" fill="url(#reflector)" stroke="#22334c" stroke-width="2.6"/>
+          <g clip-path="url(#rim)">
+            <circle cy="-12" r="18" fill="#314361" stroke="#7286a1" stroke-width=".9"/>
+            <path d="M-13-4Q-5 6 5 2" stroke="#9bcefb" stroke-opacity=".52" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="bulb-warm">
+          <ellipse rx="142" ry="105" fill="url(#lamp-bloom)"/>
+          <ellipse rx="80" ry="19.2" fill="url(#filament)" stroke="#e3984d" stroke-width="2"/>
+          <g clip-path="url(#rim)"><circle cy="-12" r="18" fill="#fffef4"/></g>
+        </g>
+      </g>
+
+      <!-- Keep the dynamic reflection below every glyph, wire and node. -->
+      <path fill="url(#tty)" d="M1002 419.5L1253.5 403.5L1243.5 589.3L984.5 584.5Z"/>
+      <g transform="translate(1240 380) scale(.5)">
+        <g class="panel-base">
+          <use href="#panel-face" fill="url(#panel-blue)"/>
+          <use href="#panel-face" class="reflection" fill="url(#panel-lamp)"/>
+        </g>
+      </g>
+    </svg>
+    <canvas class="monitor-glass" width="1" height="1"></canvas>
+    <svg viewBox="0 0 1672 941" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="patch"><stop stop-color="#188a82" stop-opacity=".17"/><stop offset="1" stop-color="#248890" stop-opacity=".03"/></linearGradient>
+        <clipPath id="lcd"><path d="M1028 748L1103.1 759.4L1069.3 788L990.3 774.7Z"/></clipPath>
+        <linearGradient id="dusk" x2="0" y2="1">
+          <stop stop-color="#182564"/><stop offset=".38" stop-color="#634ea4"/>
+          <stop offset=".63" stop-color="#ee879e"/><stop offset=".84" stop-color="#ffbc70"/>
+        </linearGradient>
+        <linearGradient id="glass" x1="0" x2="1" y1="0" y2=".1">
+          <stop stop-color="#82c6ff" stop-opacity=".15"/><stop offset=".48" stop-color="#678aff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#ffb573" stop-opacity=".56"/>
+        </linearGradient>
+      </defs>
+      <g font-family="var(--font-mono)" font-size="12.4" font-weight="540" text-rendering="geometricPrecision" style="font-variant-ligatures:none">
+        <g transform={row(16)} font-weight="650">
+          <text x="10" fill="#78dafa">~/studio<tspan fill="#b497ff"> $ </tspan><tspan fill="#eff6ff">agent</tspan></text>
+          <path stroke="#c7afff" stroke-width="1.5" stroke-linecap="round" d="M195 -9v9m0-4q7 0 7-5"/>
+          <g fill="#c7afff"><circle cx="195" cy="-9" r="1.8"/><circle cx="195" r="1.8"/><circle cx="202" cy="-9" r="1.8"/></g>
+          <text x="209" fill="#c7afff" font-size="11.8">main</text>
+        </g>
+        <path fill="#243558" d="M1005 442L1243 430L1242 451L1003 461Z"/>
+        <g data-task>
+          <g transform={row(37)} font-weight="625" fill="#edf4ff">
+            <path stroke="#6ce6ff" stroke-width="2.1" d="M13 -9L17 -5L13 -1"/>
+            <text x="26" data-prompt>{firstTask.prompt}</text>
+          </g>
+          <g transform={row(60)} font-weight="670">
+            <g stroke="#85f2df" stroke-width="1.6" stroke-linecap="round">
+              <rect x="10" y="-11" width="16" height="12" rx="3.7" fill="#123849"/>
+              <path d="M15-6.5v3M21-6.5v3M18-14v3"/>
+            </g>
+            <text x="32" fill="#85f2df" font-size="14">Agent</text>
+            <g transform="translate(89 -5)">
+              <path data-busy stroke="#ffbc86" stroke-width="2" stroke-linecap="round" d="M0-4.6a4.6 4.6 0 1 1-4.6 4.6" opacity="0"/>
+              <path data-done stroke="#7bf9ca" stroke-width="2" d="M-5 0l3 3 7-7"/>
+            </g>
+            <text data-state x="101" fill="#83ebc2">Tests passed</text>
+          </g>
+          {firstTask.code.map((line,i)=>
+            <g transform={row(78+14.2*i)} data-add={i>=2?'':undefined}>
+              {i>=2 && <>
+                <rect x="7" y="-10.9" width="235" height="14" fill="url(#patch)"/>
+                <text x="10" fill="#71dfc2">+</text>
+              </>}
+              <g transform="translate(22 -.5) scale(.89)">
+                <text data-source style="white-space:pre">{tokenize(line).map(({word,fill}:{word:string;fill:string})=><tspan fill={fill}>{word}</tspan>)}</text>
+                {i>=2 && <path data-caret stroke="#a6fcff" stroke-width="3" d="M0 -10v12" opacity="0"/>}
+              </g>
+            </g>
+          )}
+        </g>
+      </g>
+
+      <Workflow />
+
+      <!-- The outer clip is the inside edge of the glass. Only the little
+           flight scene moves, never the bezel or its reflection. -->
+      <g clip-path="url(#lcd)">
+        <g transform="matrix(.642 .102 -.448 .346 1026.8 747.8)">
+          <rect x="-6" y="-5" width="132" height="90" fill="url(#dusk)"/>
+          <path fill="#fff" d="M15 10l1.5 4L21 16l-4.5 1.5L15 22l-1.5-4.5L9 16l4.5-2ZM83 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+          <circle cx="100" cy="51" r="15" fill="#ffebae"/>
+          <path fill="#56448b" d="M-8 58L12 41L25 55L34 49L52 62L75 49L91 56L100 53L127 43V88H-8Z"/>
+          <g data-ridge>
+            {[0,128].map(offset=><path transform={'translate('+offset+' 0)'} fill="#282e68" d="M-6 64L10 57L25 64L40 60L62 72L85 57L92 61L113 47L122 64V88H-6Z"/>)}
+          </g>
+          <path fill="#141c42" d="M-6 64L25 71L44 79L82 73L127 59V90H-6Z"/>
+          <g transform="translate(60 38)">
+            <g data-ship>
+              <path data-jet d="M-10 -4L-41 0L-10 4Z" fill="#ffb552"/>
+              <path fill="#fff1c5" d="M-12-2L-30 0L-12 2Z"/>
+              <path fill="#ff7957" d="M-3 -4L-16 -14L-13 0L-16 14L-3 4Z"/>
+              <path fill="#f9ffff" d="M-12 -5Q4 -12 21 0Q4 12 -12 5Z"/>
+              <circle cx="5" r="3.8" fill="#184783"/>
+            </g>
+          </g>
+          <rect x="-6" y="-5" width="132" height="90" fill="url(#glass)"/>
+        </g>
+      </g>
+    </svg>
+    <label class="lamp-target" for="desk-light"></label>
+  </div>
+</div>

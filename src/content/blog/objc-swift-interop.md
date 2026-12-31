@@ -1,5 +1,6 @@
 ---
 title: 'Objective-C + Swift'
+lang: 'es'
 line: 'dotnet'
 description: "Cómo combinar Swift y Objective-C en una app de iOS y acceder a las clases de un lenguaje desde el otro."
 pubDate: 'Jan 07 2016'

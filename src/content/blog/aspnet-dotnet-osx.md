@@ -1,5 +1,6 @@
 ---
 title: 'Corriendo ASP.NET vNext en OSX'
+lang: 'es'
 line: 'dotnet'
 description: "Una guía de 2015 para correr ASP.NET vNext en OS X Yosemite con DNVM, Yeoman y Kestrel."
 pubDate: 'May 05 2015'

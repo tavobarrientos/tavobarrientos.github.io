@@ -1,5 +1,6 @@
 ---
 title: 'Tu agente necesita relaciones, no solo recuerdos'
+lang: 'es'
 line:
     - agents
     - dotnet

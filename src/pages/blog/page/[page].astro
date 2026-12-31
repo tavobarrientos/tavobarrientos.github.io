@@ -3,11 +3,8 @@ import Layout from '../../../layouts/Layout.astro';
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { BLOG_PAGE_SIZE } from '../../../consts';
-import PostRow from '../../../components/PostRow.astro';
+import Archive from '../../../components/Archive.astro';
 import SchemaOrg from '../../../components/SchemaOrg.astro';
-import Pagination from '../../../components/Pagination.astro';
-import PageHero from '../../../components/PageHero.astro';
-import TopicFilter from '../../../components/TopicFilter.astro';
 
 // Pages 2 and up of the blog list, built with Astro's paginate().
 // Page 1 lives at /blog (blog/index.astro), so it is not generated here.
@@ -24,7 +21,7 @@ const { page } = Astro.props;
 const posts = page.data;
 const currentPage = page.currentPage;
 const totalPages = page.lastPage;
-const pageTitle = `Blog | Page ${currentPage} | Gustavo Barrientos`;
+const pageTitle = `Blog | Page ${currentPage}`;
 const pageDescription = `Page ${currentPage} of articles and tutorials about software development, Azure, AI and more`;
 
 // paginate() points page 2 back at /blog/page/1, which is served as /blog
@@ -32,28 +29,12 @@ const prevPage = currentPage === 2 ? '/blog' : page.url.prev;
 const nextPage = page.url.next;
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} fullBleed>
 	<Fragment slot="head">
 		<SchemaOrg title={pageTitle} description={pageDescription} type="WebPage" />
 		{prevPage && <link rel="prev" href={prevPage} />}
 		{nextPage && <link rel="next" href={nextPage} />}
 	</Fragment>
 
-	<PageHero
-		slot="hero"
-		photo="circuit"
-		title="Field notes"
-		lead="Tutorials, guides, and insights on AI engineering, Azure, and software development."
-	/>
-
-	<TopicFilter />
-
-	<!-- Article ledger -->
-	<section class="mb-12">
-		<ul class="divide-y divide-line border-y border-line" data-stagger>
-			{posts.map((post) => <PostRow post={post} />)}
-		</ul>
-	</section>
-
-	<Pagination currentPage={currentPage} totalPages={totalPages} />
+	<Archive posts={posts} currentPage={currentPage} totalPages={totalPages} />
 </Layout>

@@ -1,0 +1,31 @@
+---
+// Switches data-theme on <html>. BaseHead.astro restores the choice on load.
+import Icon from './Icon.astro';
+---
+
+<button class="tool" type="button" aria-label="Light mode" title="Light mode" data-theme-toggle>
+	<Icon name="sun" size={22} class="sun" />
+	<Icon name="moon" size={21} class="moon" />
+</button>
+
+<script>
+	const root = document.documentElement;
+
+	function label() {
+		const next = root.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
+		document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((button) => {
+			button.title = next;
+			button.setAttribute('aria-label', next);
+		});
+	}
+
+	document.addEventListener('click', (e) => {
+		if (!(e.target as Element).closest('[data-theme-toggle]')) return;
+		root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+		try {
+			localStorage.setItem('relay-tone', root.dataset.theme);
+		} catch {}
+		label();
+	});
+	document.addEventListener('astro:page-load', label);
+</script>

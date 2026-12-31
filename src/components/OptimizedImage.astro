@@ -1,51 +1,50 @@
 ---
-import { Image } from 'astro:assets';
-
-/**
- * OptimizedImage Component
- * 
- * A wrapper around Astro's Image component that applies best practices for performance:
- * - Lazy loading
- * - Responsive sizes
- * - Low-quality image placeholder effect
- * - Native lazy loading
- */
+// An image from public/ (or a remote URL) with its real size on the tag, so the
+// page does not jump while it loads. `cover` and `contain` fill a clipping
+// frame: give the frame its ratio through `class`. `natural` keeps the image's
+// own ratio and adds no crop.
+import { imageSize } from '../utils/imageSize';
 
 interface Props {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  class?: string;
-  sizes?: string;
-  priority?: boolean;
-  css?: string;
+	src: string;
+	alt: string;
+	/** Classes for the frame. */
+	class?: string;
+	/** Classes for the image. */
+	imgClass?: string;
+	fit?: 'cover' | 'contain' | 'natural';
+	/** Load at once, ahead of other images (the main image of a page). */
+	priority?: boolean;
+	/** Load at once, at normal priority. */
+	eager?: boolean;
+	srcset?: string;
+	sizes?: string;
+	/** Read from the file when left out. */
+	width?: number;
+	height?: number;
 }
 
-const { 
-  src, 
-  alt, 
-  width, 
-  height, 
-  class: className, 
-  sizes = "(max-width: 480px) 100vw, (max-width: 768px) 50vw, 33vw", 
-  priority = false,
-  css
-} = Astro.props;
-
-// Determine if this image should be eagerly loaded (for above the fold content)
-const loading = priority ? "eager" : "lazy";
+const { src, alt, class: className, imgClass, fit = 'cover', priority = false, eager = priority, srcset, sizes } = Astro.props;
+const size = await imageSize(src);
+const { width = size?.width, height = size?.height } = Astro.props;
 ---
 
-<div class={`relative overflow-hidden ${className || ''}`}>
-  <Image 
-    src={src}
-    alt={alt}
-    width={width}
-    height={height}
-    loading={loading}
-    decoding={priority ? "sync" : "async"}
-    sizes={sizes}
-    class={`block motion-safe:animate-fade-soft ${css || ''}`}
-  />
+<div class:list={['overflow-hidden', className]}>
+	<img
+		src={src}
+		srcset={srcset}
+		sizes={sizes}
+		alt={alt}
+		width={width}
+		height={height}
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={priority ? 'high' : undefined}
+		decoding="async"
+		class:list={[
+			fit === 'cover' && 'h-full w-full object-cover',
+			fit === 'contain' && 'h-full w-full object-contain',
+			fit === 'natural' && 'h-auto max-w-full',
+			imgClass,
+		]}
+	/>
 </div>

@@ -23,10 +23,19 @@ export function countReadable(content: string): { words: number; images: number 
   return { words, images };
 }
 
-export function getReadingTime(content: string): string {
+/** Whole minutes to read a body, at least one. */
+export function getReadingMinutes(content: string): number {
   const { words, images } = countReadable(content);
-  if (!words && !images) return '< 1 min read';
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE + (images * SECONDS_PER_IMAGE) / 60));
+}
 
-  const minutes = words / WORDS_PER_MINUTE + (images * SECONDS_PER_IMAGE) / 60;
-  return `${Math.max(1, Math.ceil(minutes))} min read`;
+/** "5 min read", "5 min de lectura" or, with `short`, "5 min". */
+export function formatMinutes(minutes: number, lang: 'en' | 'es' = 'en', short = false): string {
+  const amount = `${minutes} min`;
+  if (short) return amount;
+  return `${amount} ${lang === 'es' ? 'de lectura' : 'read'}`;
+}
+
+export function getReadingTime(content: string, lang: 'en' | 'es' = 'en'): string {
+  return formatMinutes(getReadingMinutes(content), lang);
 }

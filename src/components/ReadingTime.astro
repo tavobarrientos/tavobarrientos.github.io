@@ -1,12 +1,15 @@
 ---
+import { formatMinutes, getReadingMinutes } from '../utils/readingTime';
+
 interface Props {
-  readingTime: string;
+	/** The post's Markdown (`post.body`). */
+	body?: string;
+	lang?: 'en' | 'es';
+	/** Just "5 min". */
+	short?: boolean;
 }
 
-const { readingTime } = Astro.props;
+const { body = '', lang, short } = Astro.props;
 ---
 
-<span class="reading-time">
-  {readingTime}
-</span>
-
+<span>{formatMinutes(getReadingMinutes(body), lang, short)}</span>

@@ -1,55 +1,59 @@
 ---
-import { getReadingTime } from '../utils/readingTime';
-import { linesOf, type LineField } from '../data/lines';
+// One article in the archive: cover, first topic, date, minutes, title, summary.
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import OptimizedImage from './OptimizedImage.astro';
+import ReadingTime from './ReadingTime.astro';
+import { linesOf, topicPath } from '../data/lines';
 
 interface Props {
-	post: {
-		id: string;
-		body?: string;
-		data: {
-			title: string;
-			description: string;
-			pubDate: Date;
-			heroImage?: string;
-			line?: LineField;
-		};
-	};
+	post: CollectionEntry<'blog'>;
+	/** Load the cover at once (rows in the first view). */
+	eager?: boolean;
 }
 
-const { post } = Astro.props;
-const { title, description, pubDate } = post.data;
-const readingTime = getReadingTime(post.body ?? '');
-const lines = linesOf(post.data.line);
-const line = lines[0];
-
-const date = pubDate.toLocaleDateString('en-US', {
-	month: 'short',
-	day: '2-digit',
-	year: 'numeric',
-});
+const { post, eager = false } = Astro.props;
+const { title, description, pubDate, heroImage, line, lang } = post.data;
+const [topic] = linesOf(line);
+const frame =
+	'aspect-[1.72] rounded-[.77rem] bg-tint shadow-[0_0_0_1px_#ffffff09] max-[1121px]:aspect-[1.4] max-[761px]:aspect-[1.16] max-[551px]:aspect-[1.03]';
 ---
 
-<!-- Article row (it lifts onto the surface colour under the pointer, bleeding
-     a little past the column so the text does not shift): topic and date in the gutter, title and summary. The title carries a per-slug
-     view-transition name so opening an article morphs it into the page hero. -->
-<li data-reveal>
-	<a
-		href={`/blog/${post.id}/`}
-		class={`line-${line.id} -mx-4 grid rounded-[10px] px-4 transition-colors duration-[250ms] hover:bg-surface focus-visible:bg-surface grid-cols-1 items-center gap-x-8 gap-y-3 py-7 sm:grid-cols-[9rem_minmax(0,1fr)] lg:grid-cols-[10rem_minmax(0,1fr)]`}
+<li class="group border-edge not-first:border-t">
+	<article
+		class="relative grid grid-cols-[27%_minmax(0,1fr)] items-center gap-[clamp(1.2rem,2.07vw,2rem)] py-[1.78rem] group-first:pt-0 max-[1121px]:items-start max-[761px]:items-center max-[761px]:gap-4 max-[761px]:py-6 max-[551px]:gap-[.89rem]"
 	>
-		<div class="flex flex-row items-baseline gap-4 self-start sm:flex-col sm:gap-2 sm:pt-1.5">
-			<span class="flex flex-wrap gap-x-3 gap-y-2">{lines.map((l) => <span class={`line-chip line-${l.id}`}>{l.name}</span>)}</span>
-			<time datetime={pubDate.toISOString()} class="font-mono text-xs text-ink-lo">{date}</time>
-		</div>
+		{
+			heroImage ? (
+				<OptimizedImage
+					src={heroImage}
+					alt=""
+					eager={eager}
+					class={frame}
+					imgClass="transition-[scale] duration-500 ease-glide group-has-[h2_a:hover]:scale-[1.045]"
+				/>
+			) : (
+				<div class={frame} />
+			)
+		}
 		<div class="min-w-0">
-			<h3
-				class="font-display text-xl font-semibold leading-snug text-ink md:text-2xl"
-				transition:name={`post-title-${post.id}`}
+			<div class="record-meta max-[761px]:text-[.89rem] max-[761px]:[&>span]:hidden max-[551px]:[&>time]:hidden">
+				<a href={topicPath(topic.id)}>{topic.name}</a>
+				<FormattedDate date={pubDate} />
+				<ReadingTime body={post.body} />
+			</div>
+			<h2
+				lang={lang}
+				class="mt-2 font-display text-[length:clamp(1.45rem,2vw,1.8rem)] font-[610] leading-[1.18] tracking-[-.037em] text-balance max-[761px]:text-[1.36rem] max-[761px]:tracking-[-.028em] max-[551px]:mt-[.39rem] max-[551px]:text-[length:clamp(1.165rem,4.7vw,1.34rem)] max-[551px]:leading-[1.2] max-[551px]:tracking-[-.027em]"
 			>
-				<span class="draw-underline">{title}</span>
-			</h3>
-			{description && description.trim() !== title.trim() && <p class="mt-2 max-w-[62ch] leading-relaxed text-ink-mid line-clamp-2">{description}</p>}
-			<p class="mt-2 font-mono text-xs text-ink-lo">{readingTime}</p>
+				<a href={`/blog/${post.id}/`} class="after:absolute after:inset-0 hover:text-action">{title}</a>
+			</h2>
+			<p
+				lang={lang}
+				class="mt-[.53rem] text-[1.015rem] leading-[1.51] tracking-[-.008em] text-pretty wrap-anywhere text-soft max-[921px]:text-[1rem] max-[761px]:hidden"
+			>
+				{description}
+			</p>
 		</div>
-	</a>
+	</article>
 </li>

@@ -1,11 +1,85 @@
 ---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
 import NavBar from './NavBar.astro';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
-<!-- Fixed over the top of the page: transparent at first, a translucent white
-     bar once the page scrolls (motion.ts toggles data-scrolled). transition:persist
-     keeps this exact DOM alive across client-side navigations. -->
-<header transition:persist="site-header" data-site-header
-	class="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-white/0 transition-[background-color,border-color] duration-[350ms] data-scrolled:border-line data-scrolled:bg-white/86 data-scrolled:backdrop-blur-md">
-	<NavBar />
+<!-- Kept alive across page changes (transition:persist), together with the menu
+     sheet. scripts/motion.ts sets data-scrolled once the page scrolls. -->
+<header class="topbar" data-site-header transition:persist="site-header">
+	<div class="masthead wrap relative flex h-full items-center justify-between [&_.brand]:min-h-11">
+		<Brand />
+		<div class="flex items-center" data-nav-home>
+			<NavBar />
+			<div class="tools">
+				<button
+					class="tool"
+					type="button"
+					aria-label="Search"
+					aria-haspopup="dialog"
+					aria-keyshortcuts="Control+k Meta+k /"
+					title="Search ( / )"
+					data-search
+				>
+					<Icon name="search" size={22} strokeWidth={2.15} />
+				</button>
+				<ThemeToggle />
+				<button
+					class="tool menu-open"
+					type="button"
+					aria-label="Open menu"
+					aria-haspopup="dialog"
+					aria-expanded="false"
+					aria-controls="menu-panel"
+				>
+					<Icon name="menu" />
+				</button>
+			</div>
+		</div>
+	</div>
 </header>
+<dialog id="menu-panel" aria-labelledby="menu-title" transition:persist="site-menu">
+	<header>
+		<h2 id="menu-title" class="flex items-center gap-[.6rem] text-[1.15rem] font-[645] tracking-[-.035em]">
+			<Icon name="menu" size={20} />Menu
+		</h2>
+		<button class="tool" type="button" aria-label="Close menu" autofocus><Icon name="x" size={20} /></button>
+	</header>
+</dialog>
+
+<script>
+	import { bottomSheet } from '../scripts/bottomSheet';
+
+	const button = document.querySelector<HTMLButtonElement>('.menu-open')!;
+	const home = document.querySelector<HTMLElement>('[data-nav-home]')!;
+	const panel = document.querySelector<HTMLDialogElement>('#menu-panel')!;
+	const nav = document.getElementById('site-nav')!;
+	const sheet = bottomSheet(panel, { swipeLinks: true });
+
+	// One set of links, moved between the header and the sheet
+	button.addEventListener('click', () => {
+		if (panel.open) return;
+		panel.append(nav);
+		button.setAttribute('aria-expanded', 'true');
+		sheet.show();
+	});
+	const restore = () => {
+		if (panel.open) return;
+		home.prepend(nav);
+		button.setAttribute('aria-expanded', 'false');
+	};
+	panel.addEventListener('close', restore);
+	panel.addEventListener('keydown', (e) => e.stopPropagation());
+	panel.addEventListener('click', (e) => {
+		if (!e.defaultPrevented && (e.target as Element).closest('a')) sheet.closeImmediately();
+	});
+	// The close event is async: put the links back before the page is swapped
+	document.addEventListener('astro:before-swap', () => {
+		sheet.closeImmediately();
+		restore();
+	});
+	new ResizeObserver(() => {
+		if (panel.open && !button.getClientRects().length) sheet.closeImmediately();
+	}).observe(button);
+</script>

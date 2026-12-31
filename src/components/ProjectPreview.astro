@@ -1,135 +1,42 @@
 ---
+// A project card: picture and title link to the project, summary underneath.
+// The page lays out the grid.
+import type { CollectionEntry } from 'astro:content';
+import OptimizedImage from './OptimizedImage.astro';
+
 interface Props {
-	project: {
-		id: string;
-		data: {
-			title: string;
-			description: string;
-			heroImage?: string;
-			images?: string[];
-			links?: {
-				github?: string;
-				website?: string;
-				demo?: string;
-			};
-			tags?: string[];
-			hidden?: boolean;
-		};
-	};
+	project: CollectionEntry<'projects'>;
+	context: 'home' | 'index';
 }
 
-const { project } = Astro.props;
-const { title, description, heroImage, links, tags } = project.data;
-
-const href = `/projects/${project.id}/`;
+const { project, context } = Astro.props;
+const { title, description, heroImage, heroPosition } = project.data;
+const index = context === 'index';
+const Heading = index ? 'h2' : 'h3';
 ---
 
-<!-- Project entry: artwork shown whole on a white plate (logos and screenshots
-     are never cropped), title set large beside it. -->
-<article class="border-t border-line pt-8" data-reveal>
-	<a
-		href={href}
-		aria-label={title}
-		class="grid items-center gap-8 no-underline text-inherit md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14"
-	>
+<article style={heroPosition && `--focus:${heroPosition}`}>
+	<a href={`/projects/${project.id}/`} class="block hover:text-action">
 		{
 			heroImage && (
-				<div class="zoom-frame flex aspect-[16/10] items-center justify-center rounded-lg bg-raised p-8">
-					<img
-						src={heroImage}
-						alt={`Artwork for ${title}`}
-						width={480}
-						height={300}
-						loading="lazy"
-						decoding="async"
-						class="max-h-full w-auto max-w-full object-contain"
-					/>
-				</div>
+				<OptimizedImage
+					src={heroImage}
+					alt=""
+					eager={index}
+					imgClass="object-(--focus)"
+					class:list={['aspect-[1.88] rounded-[.95rem]', index ? 'max-[841px]:aspect-[2.05]' : 'max-[901px]:aspect-[1.95]']}
+				/>
 			)
 		}
-		<div>
-			<h3
-				class="font-display text-3xl font-semibold leading-tight text-ink md:text-5xl"
-				transition:name={`project-title-${project.id}`}
-			>
-				<span class="draw-underline">{title}</span>
-			</h3>
-			<p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-mid">{description}</p>
-
-			{
-				tags && tags.length > 0 && (
-					<ul class="mt-6 flex flex-wrap gap-2">
-						{tags.map((tag) => (
-							<li class="rounded-full border border-rule px-3 py-1 font-mono text-xs text-ink-mid">{tag}</li>
-						))}
-					</ul>
-				)
+		<Heading
+			class={
+				index
+					? 'mt-[1.13rem] font-display text-[1.48rem] font-[680] leading-[1.16] tracking-[-.038em]'
+					: 'mt-[.7rem] font-sans text-[length:clamp(1.375rem,1.8vw,1.85rem)] font-[585] leading-[1.22] tracking-[-.039em]'
 			}
-		</div>
+		>
+			{title}
+		</Heading>
 	</a>
-
-	{
-		links && (
-			<div class="flex flex-wrap gap-x-6 gap-y-2 mt-4 font-mono text-xs">
-				{links.github && (
-					<a
-						href={links.github}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 min-h-11 text-ink-mid underline-offset-4 transition-colors hover:text-accent hover:underline"
-					>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-						</svg>
-						github
-					</a>
-				)}
-				{links.website && (
-					<a
-						href={links.website}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 min-h-11 text-ink-mid underline-offset-4 transition-colors hover:text-accent hover:underline"
-					>
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							aria-hidden="true"
-						>
-							<circle cx="12" cy="12" r="10" />
-							<line x1="2" y1="12" x2="22" y2="12" />
-							<path d="m2 12c2.5-4 6-6 10-6s7.5 2 10 6c-2.5 4-6 6-10 6s-7.5-2-10-6z" />
-						</svg>
-						website
-					</a>
-				)}
-				{links.demo && (
-					<a
-						href={links.demo}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 min-h-11 text-ink-mid underline-offset-4 transition-colors hover:text-accent hover:underline"
-					>
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							aria-hidden="true"
-						>
-							<polygon points="5 3 19 12 5 21 5 3" />
-						</svg>
-						demo
-					</a>
-				)}
-			</div>
-		)
-	}
+	<p class="mt-[.48rem] text-[1.045rem] leading-normal text-copy">{description}</p>
 </article>
-

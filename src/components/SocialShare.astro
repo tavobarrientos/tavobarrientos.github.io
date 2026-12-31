@@ -1,84 +1,15 @@
 ---
-// Share row for articles: three networks plus copy-link, in one quiet style.
+// The copy-link button in the reader's toolbar. scripts/reader.ts handles it.
+import Icon from './Icon.astro';
+
 interface Props {
-	url: string;
-	title: string;
-	description: string;
+	lang?: 'en' | 'es';
 }
-
-const { url, title, description } = Astro.props;
-
-const encodedUrl = encodeURIComponent(url);
-const encodedTitle = encodeURIComponent(title);
-const encodedDescription = encodeURIComponent(description);
-
-const links = [
-	{
-		name: 'X',
-		href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
-		path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z',
-	},
-	{
-		name: 'LinkedIn',
-		href: `https://www.linkedin.com/shareArticle?mini=true&url=${encodedUrl}&title=${encodedTitle}&summary=${encodedDescription}`,
-		path: 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z',
-	},
-	{
-		name: 'Facebook',
-		href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-		path: 'M13.5 21.95v-8.2h2.75l.41-3.2H13.5V8.51c0-.93.26-1.56 1.59-1.56h1.7V4.09a22.6 22.6 0 0 0-2.48-.13c-2.45 0-4.13 1.5-4.13 4.24v2.35H7.4v3.2h2.78v8.2h3.32z',
-	},
-];
+const { lang = 'en' } = Astro.props;
+const label = lang === 'es' ? 'Copiar enlace' : 'Copy link';
 ---
 
-<div class="flex flex-wrap items-center justify-between gap-4">
-	<p class="font-display text-lg font-semibold text-ink">Share this article</p>
-	<ul class="flex items-center gap-2">
-		{
-			links.map((l) => (
-				<li>
-					<a
-						href={l.href}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={`Share on ${l.name}`}
-						class="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-rule text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-paper"
-					>
-						<svg viewBox="0 0 24 24" fill="currentColor" class="h-[1.05rem] w-[1.05rem]" aria-hidden="true">
-							<path d={l.path} />
-						</svg>
-					</a>
-				</li>
-			))
-		}
-		<li>
-			<button type="button" class="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-rule text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-paper px-4 text-sm font-medium" data-copy-link={url} aria-label="Copy link">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[1.05rem] w-[1.05rem]" aria-hidden="true">
-					<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
-					<path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
-				</svg>
-				<span data-copy-label>Copy link</span>
-			</button>
-		</li>
-	</ul>
-</div>
-<script>
-	function wire() {
-		document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
-			if (btn.dataset.wired) return;
-			btn.dataset.wired = '1';
-			const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
-			btn.addEventListener('click', async () => {
-				try {
-					await navigator.clipboard.writeText(btn.dataset.copyLink!);
-					label.textContent = 'Copied';
-				} catch {
-					label.textContent = 'Copy failed';
-				}
-				window.setTimeout(() => (label.textContent = 'Copy link'), 1800);
-			});
-		});
-	}
-	wire();
-	document.addEventListener('astro:page-load', wire);
-</script>
+<button type="button" class="tool" title={label} aria-label={label} data-copy-link>
+	<Icon name="link" size={18} class="initial" />
+	<Icon name="check" size={18} class="success" />
+</button>

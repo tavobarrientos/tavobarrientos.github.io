@@ -1,0 +1,56 @@
+---
+// The dated cards on the About page, joined by a rail (about.css).
+import Icon from './Icon.astro';
+import OptimizedImage from './OptimizedImage.astro';
+
+interface Props {
+	items: {
+		year: string;
+		title: string;
+		href: string;
+		image: string;
+		/** CSS object-position: the part of the image the frame shows. */
+		position?: string;
+		alt: string;
+		text: string;
+	}[];
+}
+const { items } = Astro.props;
+
+const dot = 'before:size-[.54rem] before:rounded-full before:bg-current before:ring-5 before:ring-current/10';
+---
+
+<ol
+	class="milestones relative mt-[2.3rem] grid grid-cols-3 gap-[clamp(1.25rem,2.25vw,2.5rem)] max-[761px]:mt-[1.6rem] max-[761px]:ml-[.27rem] max-[761px]:grid-cols-1 max-[761px]:gap-8"
+>
+	{
+		items.map(({ year, title, href, image, position, alt, text }) => (
+			<li class="group relative max-[761px]:pl-[1.025rem]" style={position && `--focus:${position}`}>
+				<time
+					datetime={year}
+					class:list={[
+						'relative flex w-fit items-center gap-3 bg-page pr-[1.1rem] font-mono text-[.96rem] leading-6 font-medium text-action max-[761px]:-ml-[1.285rem] max-[761px]:bg-transparent',
+						dot,
+					]}
+				>
+					{year}
+				</time>
+				<OptimizedImage
+					src={image}
+					alt={alt}
+					class="mt-[1.45rem] mb-5 aspect-[1.66] rounded-[.95rem] max-[761px]:my-4 max-[761px]:aspect-[1.85]"
+					imgClass="object-(--focus) transition-[scale] duration-500 ease-[ease] group-has-[a:hover]:scale-104"
+				/>
+				<h3 class="text-[length:clamp(1.275rem,1.75vw,1.47rem)] leading-[1.24] font-semibold tracking-[-.035em] text-pretty">
+					<a href={href} class="flex justify-between gap-[.55rem] after:absolute after:inset-0 hover:text-action">
+						{title}
+						<Icon name="arrow-up-right" size={21} class="mt-[.12em] shrink-0 text-action" />
+					</a>
+				</h3>
+				<p class="mt-3 text-[1.067rem] leading-[1.53] tracking-[-.012em] text-pretty text-copy max-[991px]:text-[1rem] max-[761px]:mt-[.55rem] max-[761px]:text-[1.067rem]">
+					{text}
+				</p>
+			</li>
+		))
+	}
+</ol>
