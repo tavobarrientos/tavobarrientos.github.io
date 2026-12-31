@@ -1,0 +1,17 @@
+---
+// The copy-link button. scripts/reader.ts handles it.
+import Icon from './Icon.astro';
+
+interface Props {
+	/** Address to copy. Defaults to the current page's. */
+	url?: string;
+	lang?: 'en' | 'es';
+}
+const { url, lang = 'en' } = Astro.props;
+const label = lang === 'es' ? 'Copiar enlace' : 'Copy link';
+---
+
+<button type="button" class="tool" title={label} aria-label={label} data-copy-link data-url={url}>
+	<Icon name="link" size={18} class="initial" />
+	<Icon name="check" size={18} class="success" />
+</button>

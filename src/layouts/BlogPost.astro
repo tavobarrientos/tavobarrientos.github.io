@@ -10,6 +10,7 @@ import Reader from '../components/Reader.astro';
 import ReadingTime from '../components/ReadingTime.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
+import SocialShare from '../components/SocialShare.astro';
 import { linesOf, topicPath } from '../data/lines';
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
 const { post, headings } = Astro.props;
 const { title, description, lang, pubDate, updatedDate, heroImage, author, showAuthor, line } = post.data;
 const es = lang === 'es';
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
 ---
 
 <Layout
@@ -56,11 +58,14 @@ const es = lang === 'es';
 			<div class="story-head">
 				<p class="standfirst">{description}</p>
 				<div class="byline">
-					{showAuthor && <Author author={author} inline />}
-					<div>
-						<FormattedDate date={pubDate} lang={lang} long />
-						<ReadingTime body={post.body} lang={lang} />
+					<div class="author-info">
+						{showAuthor && <Author author={author} inline />}
+						<div class="post-date">
+							<FormattedDate date={pubDate} lang={lang} long />
+							<ReadingTime body={post.body} lang={lang} />
+						</div>
 					</div>
+					<SocialShare title={title} url={url} lang={lang} />
 				</div>
 			</div>
 
@@ -72,7 +77,7 @@ const es = lang === 'es';
 				)
 			}
 
-			<Reader headings={headings} lang={lang} hasBody={!!post.body?.trim()}>
+			<Reader headings={headings} lang={lang} hasBody={!!post.body?.trim()} shareInByline>
 				<slot />
 			</Reader>
 		</div>

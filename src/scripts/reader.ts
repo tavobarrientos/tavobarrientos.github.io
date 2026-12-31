@@ -34,17 +34,20 @@ function setUp() {
 		say(done);
 	}
 
-	const share = area.querySelector<HTMLElement>('[data-copy-link]');
-	share?.addEventListener(
+	// In the reader's toolbar, or in the byline above it
+	const link = document.querySelector<HTMLElement>('[data-copy-link]');
+	link?.addEventListener(
 		'click',
 		() => {
-			const url = location.origin + location.pathname;
-			copy(share, url, es ? 'Enlace copiado' : 'Link copied', () =>
+			const url = link.dataset.url ?? location.origin + location.pathname;
+			copy(link, url, es ? 'Enlace copiado' : 'Link copied', () =>
 				window.prompt(es ? 'Copia este enlace' : 'Copy this link', url)
 			);
 		},
 		{ signal }
 	);
+
+	deviceShare(signal, () => say(es ? 'Usa los iconos o copia el enlace' : 'Use the icons or copy the link'));
 
 	if (!article) return;
 	textSize(area, article, signal);
@@ -75,6 +78,27 @@ function setUp() {
 			})
 		);
 	});
+}
+
+/** Shows the button for the device's own share menu where there is one. */
+function deviceShare(signal: AbortSignal, failed: () => void) {
+	const button = document.querySelector<HTMLElement>('[data-share]');
+	if (!button || typeof navigator.share !== 'function') return;
+	const { title, url } = button.dataset;
+	if (navigator.canShare && !navigator.canShare({ title, url })) return;
+	button.hidden = false;
+	button.addEventListener(
+		'click',
+		async () => {
+			try {
+				await navigator.share({ title, url });
+			} catch (error) {
+				// Closing the menu without sharing is not a failure
+				if ((error as DOMException).name !== 'AbortError') failed();
+			}
+		},
+		{ signal }
+	);
 }
 
 function contents(area: HTMLElement, signal: AbortSignal) {

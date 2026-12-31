@@ -1,15 +1,43 @@
 ---
-// The copy-link button in the reader's toolbar. scripts/reader.ts handles it.
+// Share links in a post's byline. Small screens also get the device's own share
+// menu, or a plain label where there is none. scripts/reader.ts handles both buttons.
+import CopyLink from './CopyLink.astro';
 import Icon from './Icon.astro';
 
 interface Props {
+	title: string;
+	/** Full public address of the post. */
+	url: string;
 	lang?: 'en' | 'es';
 }
-const { lang = 'en' } = Astro.props;
-const label = lang === 'es' ? 'Copiar enlace' : 'Copy link';
+const { title, url, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const name = es ? 'Compartir artículo' : 'Share article';
+const short = es ? 'Compartir' : 'Share';
+
+const text = encodeURIComponent(title);
+const link = encodeURIComponent(url);
+const networks = [
+	{ name: 'X', icon: 'brand-x', size: 18, href: `https://twitter.com/intent/tweet?text=${text}&url=${link}` },
+	{ name: 'LinkedIn', icon: 'brand-linkedin', size: 19, href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}` },
+	{ name: 'WhatsApp', icon: 'brand-whatsapp', size: 21, href: `https://wa.me/?text=${text}%20${link}` },
+] as const;
 ---
 
-<button type="button" class="tool" title={label} aria-label={label} data-copy-link>
-	<Icon name="link" size={18} class="initial" />
-	<Icon name="check" size={18} class="success" />
-</button>
+<div class="share-links" role="group" aria-label={name}>
+	<button type="button" class="share-device" title={name} aria-label={name} data-share data-title={title} data-url={url} hidden>
+		<Icon name="share" size={19} /><span>{short}</span>
+	</button>
+	<span class="share-label" aria-hidden="true">{short}</span>
+	{
+		networks.map((network) => {
+			const label = `${es ? 'Compartir en' : 'Share on'} ${network.name}`;
+			return (
+				<a class="tool" href={network.href} target="_blank" rel="noopener noreferrer nofollow" title={label} aria-label={label}>
+					<Icon name={network.icon} size={network.size} />
+				</a>
+			);
+		})
+	}
+	<CopyLink url={url} lang={lang} />
+</div>

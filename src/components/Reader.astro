@@ -2,8 +2,8 @@
 // Wraps a rendered post or project: contents list, text size, copy link,
 // reading progress, code tools and image zoom. Behaviour in scripts/reader.ts.
 import type { MarkdownHeading } from 'astro';
+import CopyLink from './CopyLink.astro';
 import Icon from './Icon.astro';
-import SocialShare from './SocialShare.astro';
 
 interface Props {
 	/** From `render(entry)`. */
@@ -11,8 +11,10 @@ interface Props {
 	lang?: 'en' | 'es';
 	/** False when the entry has no text: leaves just the toolbar. */
 	hasBody?: boolean;
+	/** Leaves out the copy-link button, for pages that show SocialShare. */
+	shareInByline?: boolean;
 }
-const { headings = [], lang = 'en', hasBody = true } = Astro.props;
+const { headings = [], lang = 'en', hasBody = true, shareInByline = false } = Astro.props;
 const es = lang === 'es';
 
 // The contents list the sections, at whatever level the post starts them
@@ -50,7 +52,7 @@ const contents = sections.filter((h) => h.depth === top);
 					</div>
 				)
 			}
-			<SocialShare lang={lang} />
+			{!shareInByline && <CopyLink lang={lang} />}
 		</div>
 	</div>
 	<div role="status" class="reader-feedback"></div>
