@@ -42,6 +42,7 @@ npm run dev -- --host
   - `PageHero.astro`: title block of every page except home; `variant` picks the layout, the `above` slot holds a trail
   - `Archive.astro`: article list shared by `/blog`, its later pages and topic pages (uses `TopicFilter`, `PostRow`, `Pagination`)
   - `Reader.astro`: body of posts and projects with contents menu, text size, copy link, code tools, image zoom and progress bar (`src/scripts/reader.ts`)
+  - `SocialShare.astro`: share links in a post's byline (X, LinkedIn, WhatsApp, device share menu, `CopyLink.astro`). Projects show only `CopyLink`, in the reader's toolbar
   - `HeroLights.astro` + `scene/`: interactive home scene. Code is in `src/scripts/scene/` (Three.js, home page only), artwork in `public/relay/`
   - `GitHubActivity.astro`: home-page contribution calendar. Account from `src/data/profile.json` (`social.github`); data fetched in the browser from github-contributions-api.jogruber.de (public proxy, no token). It hides itself if the request fails. Props `months` (3, 6, 12), `view` (calendar, weekly) and `color` (sky, green, violet, amber) set the defaults; the visitor's choices are remembered
   - `Icon.astro`: inline icons, paths in `src/data/icons.ts`
