@@ -1,6 +1,6 @@
 ---
 title: "AcidBoy"
-description: "A Game Boy, Game Boy Color and Super Game Boy emulator for .NET, with link-cable and online play built in."
+description: "A .NET emulator for Game Boy, Game Boy Color and Super Game Boy with online play."
 heroImage: '/blog/acidboy/banner-dark.png'
 images:
   - '/blog/acidboy/gameplay-cgb.png'

@@ -1,0 +1,80 @@
+---
+// The wordmark with its computer. The svg is inline (same drawing as
+// public/favicon.svg) so the eyes can blink. Points at #main on the home page.
+interface Props {
+	home?: boolean;
+}
+const { home = Astro.url.pathname === '/' } = Astro.props;
+---
+
+<a href={home ? '#main' : '/'} class="brand" aria-label="barrientos.io home" data-brand>
+	<span class="brand-mark" aria-hidden="true">
+		<svg class="h-full w-full" viewBox="0 0 48 48">
+			<path d="M11 39h26v4q0 3-3 3H14q-3 0-3-3z" fill="#b4aa96"></path>
+			<rect x="2" y="2" width="44" height="41" rx="8.4" fill="#f4ecdc" stroke="#141515" stroke-width="2.2"></rect>
+			<rect x="7" y="7.4" width="34" height="25.5" rx="5.9" fill="#171718"></rect>
+			<g fill="#ff822e">
+				<rect data-eye class="origin-center [transform-box:fill-box]" x="16" y="13.7" width="3.2" height="7.2" rx="1.6"></rect>
+				<rect data-eye class="origin-center [transform-box:fill-box]" x="28.8" y="13.7" width="3.2" height="7.2" rx="1.6"></rect>
+			</g>
+			<path d="M19 24.2a6.7 6.7 0 0 0 10 0" fill="none" stroke="#ff822e" stroke-width="3.2" stroke-linecap="round"></path>
+			<circle cx="23.5" cy="37.1" r="1.55" fill="#ff6515"></circle>
+			<rect x="27.5" y="35.8" width="12" height="2.6" rx="1.3" fill="#191818"></rect>
+		</svg>
+	</span>
+	<span>barrientos.io</span>
+</a>
+
+<script>
+	import { navigate } from 'astro:transitions/client';
+
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const wired = new WeakSet<HTMLAnchorElement>();
+
+	function wire(brand: HTMLAnchorElement) {
+		wired.add(brand);
+		const eyes = brand.querySelectorAll('[data-eye]');
+		let blink: Animation | undefined;
+		let tapped = false;
+
+		const wink = () => {
+			if (reduced.matches || blink?.playState === 'running') return;
+			eyes.forEach((eye) => {
+				blink = eye.animate(
+					[
+						{ transform: 'scale(1)', offset: 0 },
+						{ transform: 'scale(1.75, .21)', offset: 0.28 },
+						{ transform: 'scale(1.75, .21)', offset: 0.48 },
+						{ transform: 'scale(1)', offset: 1 },
+					],
+					{ duration: 230, easing: 'ease-in-out' }
+				);
+			});
+		};
+
+		brand.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && wink());
+		brand.addEventListener('pointerdown', (e) => {
+			tapped = e.isPrimary && e.pointerType === 'touch';
+			if (e.isPrimary && e.pointerType !== 'mouse') wink();
+		});
+		brand.addEventListener('pointercancel', () => (tapped = false));
+		brand.addEventListener('focus', () => brand.matches(':focus-visible') && wink());
+		// A quick tap finishes its blink before the page changes
+		brand.addEventListener('click', (e) => {
+			if (brand.hash || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+			if (!tapped || blink?.playState !== 'running') return;
+			tapped = false;
+			e.preventDefault();
+			const follow = () => void navigate(brand.href);
+			blink.finished.then(follow, follow);
+		});
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		document.querySelectorAll<HTMLAnchorElement>('[data-brand]').forEach((brand) => {
+			// The header outlives page changes, so its link is not re-rendered
+			brand.setAttribute('href', location.pathname === '/' ? '#main' : '/');
+			if (!wired.has(brand)) wire(brand);
+		});
+	});
+</script>

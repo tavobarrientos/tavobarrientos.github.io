@@ -1,70 +1,52 @@
 ---
-import { getReadingTime } from '../utils/readingTime';
-import { linesOf, type LineField } from '../data/lines';
+// Article card on the home page.
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import OptimizedImage from './OptimizedImage.astro';
+import ReadingTime from './ReadingTime.astro';
+import { linesOf, topicPath } from '../data/lines';
 
 interface Props {
-	post: {
-		id: string;
-		body?: string;
-		data: {
-			title: string;
-			description: string;
-			pubDate: Date;
-			heroImage?: string;
-			line?: LineField;
-		};
-	};
+	post: CollectionEntry<'blog'>;
+	/** Place among the cards of each filter in Topics, or -1 where it is left out. */
+	positions: number[];
+	hidden?: boolean;
 }
 
-const { post } = Astro.props;
-const { title, description, pubDate, heroImage } = post.data;
-const readingTime = getReadingTime(post.body ?? '');
-const lines = linesOf(post.data.line);
-const line = lines[0];
-
-const date = pubDate.toLocaleDateString('en-US', {
-	month: 'short',
-	day: '2-digit',
-	year: 'numeric',
-});
+const { post, positions, hidden = false } = Astro.props;
+const { title, pubDate, heroImage, line, lang } = post.data;
+const [topic] = linesOf(line);
+const frame = 'aspect-[1.69] rounded-2xl bg-tint max-[901px]:aspect-[1.52] max-[761px]:aspect-[1.23] max-[611px]:aspect-[1.83]';
 ---
 
-<!-- The newest article, given the room: a large image that wipes open as it
-     enters, with the title set big beside it. -->
-<a
-	href={`/blog/${post.id}/`}
-	class={`line-${line.id} grid items-center gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14`}
+<article
+	hidden={hidden}
+	data-positions={positions.join(',')}
+	class="group relative max-[901px]:grid max-[901px]:grid-cols-[35%_1fr] max-[901px]:items-center max-[901px]:gap-[1.35rem] max-[611px]:grid-cols-1 max-[611px]:gap-[1.13rem]"
 >
 	{
-		heroImage && (
-			<div class="zoom-frame aspect-[16/10] rounded-lg bg-surface" data-reveal="wipe">
-				<img
-					src={heroImage}
-					alt=""
-					width="1200"
-					height="750"
-					loading="lazy"
-					decoding="async"
-					class="h-full w-full object-cover"
-				/>
-			</div>
+		heroImage ? (
+			<OptimizedImage
+				src={heroImage}
+				alt=""
+				class={frame}
+				imgClass="transition-[scale] duration-650 ease-glide group-has-[h3_a:hover]:scale-104"
+			/>
+		) : (
+			<div class={frame} />
 		)
 	}
-	<div data-reveal>
-		<p class="flex items-center gap-4">
-			{lines.map((l) => <span class={`line-chip line-${l.id}`}>{l.name}</span>)}
-			<span class="data-label">Latest</span>
-		</p>
+	<div class="mt-[1.4rem] max-[901px]:mt-0">
+		<div class="record-meta max-[1121px]:[&>span]:hidden max-[611px]:[&>span]:inline-flex">
+			<a href={topicPath(topic.id)}>{topic.name}</a>
+			<FormattedDate date={pubDate} />
+			<ReadingTime body={post.body} short />
+		</div>
 		<h3
-			class="mt-4 font-display text-3xl font-semibold leading-[1.08] text-ink md:text-5xl"
-			transition:name={`post-title-${post.id}`}
+			lang={lang}
+			class="mt-[.7rem] font-sans text-[length:clamp(1.375rem,1.8vw,1.85rem)] font-[585] leading-[1.22] tracking-[-.039em] max-[901px]:text-[length:clamp(1.21rem,3.13vw,1.64rem)] max-[611px]:mt-[.45rem] max-[611px]:text-[1.45rem]"
 		>
-			<span class="draw-underline">{title}</span>
+			<a href={`/blog/${post.id}/`} class="after:absolute after:inset-0 hover:text-action">{title}</a>
 		</h3>
-		{description && description.trim() !== title.trim() && <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-ink-mid">{description}</p>}
-		<p class="tnum mt-5 flex flex-wrap items-center gap-x-4 font-mono text-xs text-ink-lo">
-			<time datetime={pubDate.toISOString()}>{date}</time>
-			{readingTime}
-		</p>
 	</div>
-</a>
+</article>

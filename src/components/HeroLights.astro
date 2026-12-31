@@ -1,214 +1,118 @@
 ---
-// Quiet life for the home hero photograph, drawn on a canvas over it:
-// the city lights already in the photo flicker gently, and now and then a thin
-// arc travels between two of them, like traffic on a network. The light
-// positions are sampled from the photograph itself, so they sit exactly on
-// its cities. Nothing runs under reduced motion or while the hero is off-screen.
+// Opening scene of the home page. The default slot is the intro column, which
+// must contain the page's <h1 id="hello">.
+import Studio from './scene/Studio.astro';
+
 interface Props {
-	src: string; // same-origin image to sample (the small rendition is enough)
-	aspect: number; // intrinsic width / height of the photograph
-	posY?: number; // object-position Y of the photo, 0..1
+	paused?: boolean; // start with the animation paused
+	lampOn?: boolean; // desk lamp state until the visitor chooses one
 }
-const { src, aspect, posY = 0.5 } = Astro.props;
+const { paused = false, lampOn = true } = Astro.props;
+
+const agents = ['Blue', 'Amber', 'Violet'];
+const icon = {
+	viewBox: '0 0 24 24',
+	fill: 'none',
+	stroke: 'currentColor',
+	'stroke-linecap': 'round',
+	'stroke-linejoin': 'round',
+	'aria-hidden': 'true',
+} as const;
+const solid = { ...icon, fill: 'currentColor' };
 ---
 
-<canvas
-	class="pointer-events-none absolute inset-0 h-full w-full"
-	aria-hidden="true"
-	data-hero-lights
-	data-src={src}
-	data-aspect={aspect}
-	data-pos-y={posY}></canvas>
+<section
+	class="flight relative isolate"
+	aria-labelledby="hello"
+	data-paused={paused ? '' : undefined}
+	data-lamp-default={lampOn ? 'on' : 'off'}
+>
+	<Studio />
+	<canvas class="signal" aria-hidden="true"></canvas>
+	<div class="wrap intro relative">
+		<slot />
+	</div>
+	<div class="fleet" role="group" aria-label="Interactive 3D agents">
+		<canvas class="space" aria-hidden="true"></canvas>
+		<span class="sr-only" id="fly-hint">Drag to move. Use arrow keys to steer or press Enter to send a signal.</span>
+		{
+			agents.map((name, i) => (
+				<button class="agent" data-id={i} aria-label={`${name} agent`} type="button" aria-describedby="fly-hint" disabled>
+					<img src={`/relay/pc-${i}.webp`} width={i ? 512 : 1024} height={i ? 512 : 1024} draggable="false" alt="" />
+					<canvas aria-hidden="true" />
+				</button>
+			))
+		}
+	</div>
+	<div class="wrap deck flex items-center justify-between">
+		<a href="#latest" class="down inline-flex items-center">
+			<svg {...icon} width="20" height="20" stroke-width="1.65"><rect x="5" y="2" width="14" height="20" rx="7"></rect><path d="M12 6v4"></path></svg>
+			<span class="descriptor">Latest articles</span><span class="brief">Articles</span>
+		</a>
+		<div class="flight-controls flex items-center">
+			<span class="hint inline-flex items-center" aria-hidden="true">
+				<svg {...icon} width="16" height="16" stroke-width="1.7"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg>Drag an agent</span>
+			<button type="button" class="flight-btn" id="desk-light" role="switch" aria-label="Desk lamp" aria-checked="true" title="Turn off desk lamp">
+				<svg {...icon} width="20" height="20" stroke-width="1.7"><path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414z"></path><path d="m14.207 4.793-3.414 3.414"></path><path d="M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path><path d="m9.086 6.5-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"></path></svg>
+			</button>
+			<button type="button" class="flight-btn" id="regroup" title="Reset formation" aria-label="Reset formation">
+				<svg {...icon} width="18" height="18" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+			</button>
+			<button type="button" class="flight-btn" id="motion" title="Pause animation" aria-label="Pause animation">
+				<svg {...solid} width="17" height="17" stroke-width="1.4" class="pause"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg>
+				<svg {...solid} width="17" height="17" stroke-width="1.4" class="play"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
+			</button>
+		</div>
+	</div>
+</section>
 
 <script>
-	type Light = { u: number; v: number; r: number; ph: number; sp: number; warm: number };
-	type Arc = { a: Light; b: Light; t0: number };
+	import { start } from '../scripts/scene/flight.mjs';
 
-	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const page = document.documentElement;
+	let stage: HTMLElement | null = null;
+	let stop: (() => void) | undefined;
 
-	function sample(img: HTMLImageElement): Light[] {
-		const W = 360;
-		const H = Math.round((W * img.naturalHeight) / img.naturalWidth);
-		const c = document.createElement('canvas');
-		c.width = W;
-		c.height = H;
-		const g = c.getContext('2d', { willReadFrequently: true })!;
-		g.drawImage(img, 0, 0, W, H);
-		const d = g.getImageData(0, 0, W, H).data;
-		const found: Array<Light & { lum: number }> = [];
-		for (let y = 1; y < H - 1; y += 2) {
-			for (let x = 1; x < W - 1; x += 2) {
-				const i = (y * W + x) * 4;
-				const r = d[i];
-				const gr = d[i + 1];
-				const b = d[i + 2];
-				const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
-				// city lights: bright and warmer than the night around them
-				if (lum > 120 && r > b + 18) {
-					found.push({
-						u: x / W,
-						v: y / H,
-						r: 0.6 + Math.min(1.6, (lum - 120) / 70),
-						ph: Math.random() * Math.PI * 2,
-						sp: 0.5 + Math.random() * 1.4,
-						warm: Math.min(1, (r - b) / 90),
-						lum,
-					});
-				}
-			}
+	function wireLamp(hero: HTMLElement) {
+		const lamp = hero.querySelector<HTMLButtonElement>('#desk-light')!;
+		const shade = hero.querySelector<HTMLLabelElement>('.lamp-target')!;
+		let saved: string | null | undefined;
+		try {
+			saved = localStorage.getItem('relay-lamp');
+		} catch {
+			saved = page.dataset.lamp;
 		}
-		// keep the brightest, thinned so one metropolis does not take them all
-		found.sort((p, q) => q.lum - p.lum);
-		const kept: Light[] = [];
-		for (const p of found) {
-			if (kept.length >= 170) break;
-			if (kept.every((k) => Math.hypot(k.u - p.u, k.v - p.v) > 0.012)) kept.push(p);
-		}
-		return kept;
-	}
-
-	function start(canvas: HTMLCanvasElement) {
-		if (reduce || canvas.dataset.booted) return;
-		canvas.dataset.booted = '1';
-		const ctx = canvas.getContext('2d')!;
-		const aspect = Number(canvas.dataset.aspect) || 1.5;
-		const posY = Number(canvas.dataset.posY ?? 0.5);
-		let lights: Light[] = [];
-		let arcs: Arc[] = [];
-		let w = 0;
-		let h = 0;
-		let visible = true;
-		let nextArc = 0;
-
-		const resize = () => {
-			const rect = canvas.getBoundingClientRect();
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			w = rect.width;
-			h = rect.height;
-			canvas.width = Math.max(1, Math.floor(w * dpr));
-			canvas.height = Math.max(1, Math.floor(h * dpr));
-			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		page.dataset.lamp = (saved ?? hero.dataset.lampDefault) === 'off' ? 'off' : 'on';
+		const sync = () => {
+			const on = page.dataset.lamp !== 'off';
+			lamp.setAttribute('aria-checked', String(on));
+			shade.title = lamp.title = on ? 'Turn off desk lamp' : 'Turn on desk lamp';
 		};
-
-		// Same maths as object-fit: cover with object-position: center <posY>
-		const place = (l: Light): [number, number] => {
-			const s = Math.max(w / aspect, h);
-			const iw = s * aspect;
-			return [(w - iw) * 0.5 + l.u * iw, (h - s) * posY + l.v * s];
-		};
-
-		const img = new Image();
-		img.decoding = 'async';
-		img.onload = () => {
-			lights = sample(img);
-		};
-		img.src = canvas.dataset.src!;
-
-		new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
-		const ro = new ResizeObserver(resize);
-		ro.observe(canvas);
-		resize();
-
-		const frame = (now: number) => {
-			if (!canvas.isConnected) {
-				ro.disconnect();
-				return;
-			}
-			requestAnimationFrame(frame);
-			if (!visible || document.hidden || !lights.length) return;
-			const t = now / 1000;
-			ctx.clearRect(0, 0, w, h);
-			ctx.globalCompositeOperation = 'lighter';
-
-			for (const l of lights) {
-				const [x, y] = place(l);
-				if (x < -10 || x > w + 10 || y < -10 || y > h + 10) continue;
-				// slow breathing plus a faster, smaller shimmer
-				const k = 0.5 + 0.5 * Math.sin(t * l.sp + l.ph);
-				const a = 0.1 + 0.34 * k * k + 0.05 * Math.sin(t * 5.3 + l.ph * 3);
-				const rad = (l.r + 0.8 * k) * (w / 1400 + 0.6);
-				const g = ctx.createRadialGradient(x, y, 0, x, y, rad * 4);
-				const tint = l.warm > 0.5 ? '255, 214, 150' : '255, 236, 210';
-				g.addColorStop(0, `rgba(${tint}, ${a})`);
-				g.addColorStop(1, `rgba(${tint}, 0)`);
-				ctx.fillStyle = g;
-				ctx.beginPath();
-				ctx.arc(x, y, rad * 4, 0, Math.PI * 2);
-				ctx.fill();
-			}
-
-			// An occasional arc between two cities
-			if (t > nextArc && arcs.length < 3 && lights.length > 8) {
-				const a = lights[Math.floor(Math.random() * lights.length)];
-				const far = lights.filter((b) => {
-					const d = Math.hypot(a.u - b.u, (a.v - b.v) / aspect);
-					return d > 0.12 && d < 0.4;
-				});
-				if (far.length) arcs.push({ a, b: far[Math.floor(Math.random() * far.length)], t0: t });
-				nextArc = t + 1.6 + Math.random() * 2.4;
-			}
-			arcs = arcs.filter((arc) => t - arc.t0 < 3.4);
-			ctx.lineWidth = 1;
-			ctx.lineCap = 'round';
-			for (const arc of arcs) {
-				const p = (t - arc.t0) / 3.4;
-				const [x0, y0] = place(arc.a);
-				const [x1, y1] = place(arc.b);
-				const dist = Math.hypot(x1 - x0, y1 - y0);
-				const cx = (x0 + x1) / 2;
-				const cy = (y0 + y1) / 2 - dist * 0.28;
-				// the head travels the curve in the first 60%, then the line fades
-				const head = Math.min(1, p / 0.6);
-				const eased = 1 - Math.pow(1 - head, 3);
-				const tail = Math.max(0, eased - 0.45);
-				const fade = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
-				ctx.beginPath();
-				const steps = 28;
-				for (let i = 0; i <= steps; i++) {
-					const q = tail + ((eased - tail) * i) / steps;
-					const xx = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * cx + q * q * x1;
-					const yy = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * cy + q * q * y1;
-					if (i === 0) ctx.moveTo(xx, yy);
-					else ctx.lineTo(xx, yy);
-				}
-				ctx.strokeStyle = `rgba(170, 205, 255, ${0.42 * fade})`;
-				ctx.stroke();
-				// a small bright head
-				const hx = (1 - eased) * (1 - eased) * x0 + 2 * (1 - eased) * eased * cx + eased * eased * x1;
-				const hy = (1 - eased) * (1 - eased) * y0 + 2 * (1 - eased) * eased * cy + eased * eased * y1;
-				ctx.fillStyle = `rgba(215, 232, 255, ${0.8 * fade})`;
-				ctx.beginPath();
-				ctx.arc(hx, hy, 1.6, 0, Math.PI * 2);
-				ctx.fill();
-			}
-		};
-		requestAnimationFrame(frame);
-	}
-
-	// A few pixels of drift with the pointer, so the photograph has depth
-	function parallax() {
-		if (reduce) return;
-		const layer = document.querySelector<HTMLElement>('[data-hero-parallax]');
-		if (!layer || layer.dataset.wired) return;
-		layer.dataset.wired = '1';
-		const band = layer.closest<HTMLElement>('section')!;
-		band.addEventListener(
-			'pointermove',
-			(e) => {
-				if (e.pointerType !== 'mouse') return;
-				const r = band.getBoundingClientRect();
-				const dx = (e.clientX - r.left) / r.width - 0.5;
-				const dy = (e.clientY - r.top) / r.height - 0.5;
-				layer.style.transform = `translate3d(${(-dx * 14).toFixed(1)}px, ${(-dy * 10).toFixed(1)}px, 0)`;
-			},
-			{ passive: true }
-		);
+		sync();
+		lamp.addEventListener('click', () => {
+			page.dataset.lamp = page.dataset.lamp === 'off' ? 'on' : 'off';
+			sync();
+			try {
+				localStorage.setItem('relay-lamp', page.dataset.lamp);
+			} catch {}
+		});
 	}
 
 	function init() {
-		document.querySelectorAll<HTMLCanvasElement>('[data-hero-lights]').forEach(start);
-		parallax();
+		const hero = document.querySelector<HTMLElement>('.flight');
+		if (!hero || hero === stage) return;
+		stop?.();
+		stage = hero;
+		wireLamp(hero);
+		stop = start(hero);
 	}
+
+	// The first load starts without waiting for the window's load event.
 	init();
 	document.addEventListener('astro:page-load', init);
+	document.addEventListener('astro:before-swap', () => {
+		stop?.();
+		stop = undefined;
+		stage = null;
+	});
 </script>

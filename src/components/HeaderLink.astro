@@ -1,26 +1,19 @@
 ---
-import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from '../data/icons';
 
-type Props = HTMLAttributes<'a'>;
+interface Props {
+	href: string;
+	icon?: IconName;
+}
 
-const { href, class: className, ...props } = Astro.props;
-
-const { pathname } = Astro.url;
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + subpath?.[0];
+const { href, icon } = Astro.props;
+const current = Astro.url.pathname.startsWith(href);
 ---
 
-<a
-	href={href}
-	aria-current={isActive ? 'page' : undefined}
-	class:list={[
-		'relative px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200',
-		isActive
-			? 'text-accent bg-accent-soft font-semibold'
-			: 'text-ink-mid hover:text-ink hover:bg-raised',
-		className,
-	]}
-	{...props}
->
+<!-- The icon and the tick only show inside the menu sheet -->
+<a href={href} data-nav-link aria-current={current ? 'page' : undefined}>
+	{icon && <Icon name={icon} size={20} strokeWidth={1.8} />}
 	<slot />
+	<Icon name="check" size={18} class="menu-check ml-auto mr-1" />
 </a>

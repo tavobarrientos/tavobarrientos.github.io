@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 
 export interface Props {
 	title: string;
@@ -12,7 +13,13 @@ export interface Props {
 	publishDate?: Date;
 	modifiedDate?: Date;
 	keywords?: string;
+	/** Language of the page's own text. */
+	lang?: 'en' | 'es';
+	/** Keep the page out of search engines. */
+	noindex?: boolean;
+	/** Classes for the content column. Not used with fullBleed. */
 	class?: string;
+	/** The page lays out its own width: chapter first, then .wrap sections. */
 	fullBleed?: boolean;
 }
 
@@ -24,13 +31,15 @@ const {
 	publishDate,
 	modifiedDate,
 	keywords,
+	lang = 'en',
+	noindex = false,
 	class: className,
 	fullBleed = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang={lang} data-theme="dark" data-lamp="on">
 	<head>
 		<BaseHead
 			title={title}
@@ -40,31 +49,34 @@ const {
 			publishDate={publishDate}
 			modifiedDate={modifiedDate}
 			keywords={keywords}
+			lang={lang}
+			noindex={noindex}
 		/>
 		<ClientRouter />
 		<slot name="head" />
 	</head>
-	<body>
+	<!-- `front` marks the home page: its header sits on the scene in white -->
+	<body class:list={{ front: Astro.url.pathname === '/' }}>
 		<!-- Google Tag Manager (noscript) -->
 		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-59NK9D2X"
 		height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 		<!-- End Google Tag Manager (noscript) -->
+		<a class="skip" href="#main">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
 		<Header />
-		<!-- Every page opens with its title block (the `hero` slot), which leaves
-		     room for the fixed header; the page body follows. -->
-		<main transition:name="content" class="w-full flex-1">
+		<main id="main" class="w-full flex-1">
 			<slot name="hero" />
 			{
 				fullBleed ? (
 					<slot />
 				) : (
-					<div class:list={['container-x py-14 lg:py-20', className]}>
+					<div class:list={['wrap', className]}>
 						<slot />
 					</div>
 				)
 			}
 		</main>
 		<Footer />
+		<SearchDialog />
 		<script>
 			import '../scripts/motion';
 		</script>

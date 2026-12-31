@@ -1,0 +1,957 @@
+/* Home page scene: studio painting, displays, agents, intro column and deck.
+   Unlayered on purpose. Later sections override earlier ones, so keep the order. */
+
+/* Layout of the hero, agents and controls */
+.flight .social a:hover {
+	background: #c9e6ff20;
+	color: #cff3ff;
+}
+
+.flight {
+	--h: 100svh;
+	--r: min(9.72vw,14.9svh,12rem);
+	display: grid;
+	align-items: center;
+	min-height: max(38rem,var(--h));
+	background: #041233;
+	color: #fff;
+	overflow: clip;
+}
+
+.signal,
+.fleet,
+.space {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.intro {
+	padding-block: calc(var(--header) + 1rem) calc(var(--header) + 2rem);
+	pointer-events: none;
+}
+
+.intro h1,
+.intro p,
+.intro .social {
+	pointer-events: auto;
+	width: fit-content;
+}
+
+.intro h1 {
+	color: inherit;
+	font-family: var(--font-sans);
+	font-size: clamp(4.5rem,min(7.87vw,12.65svh),9.5rem);
+	font-weight: 555;
+	letter-spacing: -.064em;
+	line-height: 1.005;
+	margin-left: -.051em;
+}
+
+.intro h1 span {
+	display: block;
+}
+
+.intro p {
+	font-size: clamp(1.11rem,min(1.54vw,2.55svh),1.52rem);
+	font-weight: 405;
+	line-height: 1.49;
+	letter-spacing: -.014em;
+	max-width: min(34vw,36ch);
+	margin-top: clamp(1.25rem,3svh,2rem);
+	text-wrap: balance;
+	color: #f0f5ff;
+	text-shadow: 0 1px 10px #0715353d;
+}
+
+.flight .social {
+	margin: clamp(.95rem,2.5svh,1.78rem) 0 0 -.58rem;
+	gap: .53rem;
+}
+
+.flight .social a svg {
+	width: 1.52rem;
+	height: 1.52rem;
+}
+
+.flight .social a:nth-child(2) svg {
+	width: 1.31rem;
+	height: 1.31rem;
+}
+
+@media (max-width: 920px) {
+	.flight .social a:not(:nth-child(2)) svg {
+		width: 1.37rem;
+		height: 1.37rem;
+	}
+}
+
+.flight .social a {
+	transition: color .22s,background .22s,transform .22s;
+}
+
+.flight .social a:hover {
+	transform: translateY(-2px);
+}
+
+.fleet {
+	user-select: none;
+	-webkit-user-select: none;
+	pointer-events: none;
+}
+
+.agent {
+	--size: var(--r);
+	--left: 68.7%;
+	--top: 41.5%;
+	position: absolute;
+	top: var(--top);
+	left: var(--left);
+	width: calc(2 * var(--size));
+	aspect-ratio: 1;
+	transform: translate(-50%,-50%);
+	pointer-events: auto;
+	touch-action: none;
+	cursor: grab;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+	will-change: transform;
+}
+
+.agent[data-id="1"] {
+	--left: 52.5%;
+	--top: 24.6%;
+	--size: calc(var(--r)*.48);
+}
+
+.agent[data-id="2"] {
+	--left: 88.4%;
+	--top: 63%;
+	--size: calc(var(--r)*.50);
+}
+
+.agent[disabled] {
+	cursor: auto;
+	pointer-events: none;
+}
+
+.agent:is(:active,.held) {
+	cursor: grabbing;
+}
+
+.agent :is(img,canvas) {
+	position: absolute;
+	inset: -50%;
+	width: 200%;
+	height: 200%;
+	max-width: none;
+	pointer-events: none;
+}
+
+.agent:focus-visible {
+	outline: 1px dashed #adeaff;
+	outline-offset: 7px;
+}
+
+.fleet:not(.rendered) .agent[data-working] img {
+	filter: brightness(1.2) saturate(1.3);
+}
+
+.fleet.rendered .agent img {
+	visibility: hidden;
+}
+
+.fleet .space[hidden] {
+	display: none;
+}
+
+.flight .deck {
+	position: absolute;
+	inset: auto 0 clamp(1.8rem,4.9svh,4.7rem);
+	font-size: .945rem;
+}
+
+.flight .down {
+	gap: .62rem;
+	min-height: 2.85rem;
+	font-weight: 535;
+	letter-spacing: -.013em;
+}
+
+.flight .down svg {
+	transition: transform .2s;
+}
+
+.flight .down:hover svg {
+	transform: translateY(4px);
+}
+
+.flight .flight-controls {
+	gap: .72rem;
+	visibility: hidden;
+}
+
+.flight.ready .flight-controls {
+	visibility: visible;
+}
+
+.flight .hint {
+	margin-right: .7rem;
+	gap: .5rem;
+	color: #f3f8ff;
+	font-size: .91rem;
+	font-weight: 450;
+	text-shadow: 0 2px 7px #061339;
+	transition: opacity .4s;
+}
+
+.flight.used .hint {
+	opacity: 0;
+}
+
+.flight-btn {
+	height: 2.85rem;
+	width: 2.85rem;
+	display: inline-grid;
+	place-items: center;
+	border-radius: 50%;
+	position: relative;
+	background: #05163355;
+	border: 1px solid #eff8ff75;
+	backdrop-filter: blur(7px);
+	transition: background .2s,border-color .2s,transform .2s;
+}
+
+.flight-btn:hover {
+	background: #82c6ff30;
+	border-color: white;
+}
+
+.flight-btn:active {
+	transform: scale(.93);
+}
+
+.flight .play,
+.flight.paused .pause {
+	display: none;
+}
+
+.flight.paused .play {
+	display: block;
+}
+
+.flight .brief {
+	display: none;
+}
+
+@media (min-width:1900px) {
+	.flight :is(.intro,.deck) {
+		max-width: none;
+		width: 82vw;
+	}
+	.intro p {
+		font-size: 1.6rem;
+	}
+}
+
+@media (max-width: 1120px) {
+	.intro p {
+		max-width: 39vw;
+	}
+	.intro h1 {
+		font-size: min(8.63vw,13.2svh);
+	}
+	.flight .social {
+		gap: .28rem;
+	}
+}
+
+@media (max-width: 760px) {
+	.flight .social {
+		justify-content: flex-start;
+		margin: .68rem 0 0 -.69rem;
+		gap: .22rem;
+	}
+	.flight .social a:not(:nth-child(2)) svg {
+		width: 1.3rem;
+		height: 1.3rem;
+	}
+	.flight .social a:nth-child(2) svg {
+		width: 1.23rem;
+		height: 1.23rem;
+	}
+	.flight .deck {
+		font-size: .888rem;
+		bottom: max(1.16rem,env(safe-area-inset-bottom));
+	}
+	.flight .flight-controls {
+		gap: .53rem;
+	}
+	.flight-btn {
+		height: 2.75rem;
+		width: 2.75rem;
+	}
+	.flight .hint {
+		font-size: .85rem;
+		margin-right: .4rem;
+	}
+	.intro p {
+		font-size: 1.02rem;
+	}
+}
+
+@media (max-aspect-ratio:4/5), (max-width: 700px) and (orientation:portrait) {
+	.flight {
+		--r: min(16.75vw,9.7svh);
+		min-height: max(42rem,var(--h));
+		align-items: start;
+	}
+	.intro {
+		padding-top: max(calc(var(--header) + .8rem),13svh);
+		padding-bottom: 0;
+		text-align: center;
+	}
+	.intro h1 {
+		font-size: clamp(3.65rem,min(14.8vw,8.5svh),7.5rem);
+		margin-inline: auto;
+	}
+	.intro p {
+		font-size: clamp(1rem,min(4.35vw,2.15svh),1.37rem);
+		line-height: 1.45;
+		margin: clamp(.8rem,2.1svh,1.6rem) auto 0;
+		max-width: min(36ch,91vw);
+		text-wrap: balance;
+	}
+	.flight .social {
+		margin: clamp(.35rem,1.25svh,.9rem) auto 0;
+		justify-content: center;
+	}
+	.agent {
+		--left: 49.4%;
+		--top: 68%;
+	}
+	.agent[data-id="1"] {
+		--left: 17.2%;
+		--top: 57%;
+	}
+	.agent[data-id="2"] {
+		--left: 82.8%;
+		--top: 57%;
+	}
+}
+
+@media (max-width: 610px) {
+	.flight .down .descriptor {
+		display: none;
+	}
+	.flight .down .brief {
+		display: inline;
+	}
+	.flight .flight-controls .hint {
+		font-size: .875rem;
+		margin-right: .36rem;
+		gap: .35rem;
+	}
+	.flight .deck,
+	.flight .down {
+		gap: .32rem;
+	}
+}
+
+@media (max-width: 374px) {
+	.flight .flight-controls .hint {
+		display: none;
+	}
+}
+
+@media (max-height:730px) and (orientation:portrait) {
+	.intro {
+		padding-top: calc(var(--header) + .28rem);
+	}
+	.intro h1 {
+		font-size: clamp(3.18rem,8.1svh,3.8rem);
+	}
+	.intro p {
+		margin-top: .65rem;
+		font-size: 1rem;
+		max-width: 35ch;
+	}
+	.flight .social {
+		margin-top: .3rem;
+	}
+	.flight {
+		min-height: max(35.5rem,var(--h));
+		--r: min(15.65vw,9svh);
+	}
+	.agent {
+		--top: 70%;
+	}
+	.agent[data-id="1"] {
+		--top: 60%;
+	}
+	.agent[data-id="2"] {
+		--top: 60%;
+	}
+}
+
+@media (max-height:615px) and (orientation:landscape) {
+	.flight {
+		min-height: max(23rem,var(--h));
+		--r: min(10vw,13svh);
+	}
+	.intro {
+		padding-block: 4.2rem 3.9rem;
+	}
+	.intro h1 {
+		font-size: clamp(2.5rem,10.55svh,4.5rem);
+	}
+	.intro p {
+		font-size: 1rem;
+		margin-top: 1.65svh;
+		max-width: min(40vw,40ch);
+	}
+	.flight .social {
+		margin-top: 0;
+	}
+	.agent[data-id="1"] {
+		--top: 28.5%;
+	}
+	.flight .deck {
+		bottom: .55rem;
+	}
+	.flight .deck,
+	.flight .hint {
+		font-size: .84rem;
+	}
+	.flight .social a svg {
+		max-width: 19px;
+	}
+}
+
+@media (max-height:625px) and (orientation:portrait) {
+	.flight .deck {
+		bottom: .53rem;
+	}
+	.intro h1 {
+		font-size: 3rem;
+	}
+	.intro p {
+		font-size: 1rem;
+		margin-top: .25rem;
+	}
+	.flight .social {
+		margin-top: .1rem;
+	}
+}
+
+@media (max-height:370px) and (orientation:landscape) {
+	.intro {
+		padding: 3.45rem 0 3rem;
+	}
+	.flight {
+		min-height: max(20rem,var(--h));
+	}
+	.intro p {
+		font-size: 1rem;
+		line-height: 1.28;
+		max-width: 45vw;
+	}
+	.intro h1 {
+		font-size: 2.1rem;
+	}
+	.flight .down .descriptor {
+		display: none;
+	}
+	.flight .down .brief {
+		display: inline;
+	}
+	.flight .deck {
+		bottom: .3rem;
+	}
+	.flight .social {
+		gap: .2rem;
+	}
+}
+
+:root[data-theme=light] .flight .intro {
+	color: #0c2143;
+}
+
+:root[data-theme=light] .flight .intro p {
+	color: #122e54;
+	text-shadow: none;
+}
+
+:root[data-theme=light] .flight .social a:hover {
+	color: #103868;
+	background: #fff7;
+}
+
+/* Studio illustration and light. --desk and --wall are shared with inner pages. */
+/* The illustration follows the selected theme throughout the site. */
+:root {
+	--night-desk: url('/relay/studio-1672.webp');
+	--day-desk: url('/relay/morning-1672.webp');
+	--desk: var(--night-desk);
+	--night-wall: #03071c;
+	--wall: var(--night-wall);
+}
+
+:root[data-theme=light] {
+	--desk: var(--day-desk);
+	--wall: #e0eafa;
+}
+
+@media (max-width: 1280px) and (max-resolution:1.4dppx), (max-width: 800px) {
+	:root {
+		--night-desk: url('/relay/studio-1280.webp');
+		--day-desk: url('/relay/morning-1280.webp');
+	}
+}
+
+@media (max-width: 940px) and (max-resolution:1.4dppx), (max-width: 470px) and (max-resolution:2dppx) {
+	:root {
+		--night-desk: url('/relay/studio-940.webp');
+		--day-desk: url('/relay/morning-940.webp');
+	}
+}
+
+.studio,
+.workdesk,
+.studio::after {
+	position: absolute;
+	inset: 0;
+	display: block;
+	pointer-events: none;
+}
+
+.studio {
+	background: radial-gradient(ellipse at 67% 43%,#112f66,var(--wall) 71%);
+	overflow: hidden;
+}
+
+:root[data-theme=light] .studio {
+	background: radial-gradient(ellipse at 63% 46%,#b4cff4,var(--wall) 74%);
+}
+
+.workdesk {
+	inset: auto auto 4.7% 65%;
+	transform: translateX(-65%);
+	height: min(88%,72vw);
+	aspect-ratio: 1672/941;
+	background: var(--desk) center/100% 100% no-repeat;
+	mask-image: linear-gradient(transparent,#000 15% 94%,transparent),linear-gradient(90deg,transparent,#000 25%);
+	mask-composite: intersect;
+}
+
+/* Change the room under the two live displays. Leave the monitor, handheld
+   and signal canvas self-lit, even with the desk lamp switched off. */
+
+.studio::before,
+.workdesk::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .36s cubic-bezier(.24,.64,.36,1);
+}
+
+.studio::before {
+	background: #010312b8;
+}
+
+.workdesk::before {
+	background: radial-gradient(ellipse 31% 54% at 64% 52%,#b5d8ff 0%,#7ba3e9 36%,#4f6898 63%,#263963 89%,#212f50), linear-gradient(110deg,#19307880 30%,#37569185 59%,#314c87eb 79%,#344d88 88%), var(--desk) center/100% 100% no-repeat;
+	background-blend-mode: multiply,color,normal;
+}
+
+:root[data-lamp=off] :is(.workdesk,.studio)::before {
+	opacity: 1;
+}
+
+/* Desk lighting follows the painting's crop behind both live displays. */
+
+.workdesk :is(.reflections,.desk-shadows,.agent-shadows) {
+	position: absolute;
+	bottom: 0;
+	left: 25%;
+	width: 75%;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .26s ease;
+}
+
+.workdesk .reflections {
+	height: 100%;
+	mix-blend-mode: screen;
+}
+
+/* The LCD remains on in both lighting modes. The desk lamp and daylight
+   reduce its apparent contribution without restarting the terminal. */
+
+.workdesk .screen-bounce {
+	position: absolute;
+	pointer-events: none;
+	mix-blend-mode: screen;
+	left: calc(100% * 640 / 1672);
+	top: calc(100% * 480 / 941);
+	width: calc(100% * 1032 / 1672);
+	height: calc(100% * 440 / 941);
+	opacity: .32;
+	transition: opacity .36s ease;
+}
+
+:root[data-lamp=off] .workdesk .screen-bounce {
+	opacity: 1;
+}
+
+:root[data-theme=light] .workdesk .screen-bounce {
+	opacity: .23;
+}
+
+:root[data-theme=light][data-lamp=off] .workdesk .screen-bounce {
+	opacity: .6;
+}
+
+.workdesk :is(.desk-shadows,.agent-shadows) {
+	height: calc(100% * 321 / 941);
+	mix-blend-mode: multiply;
+}
+
+.workdesk .agent-shadows {
+	opacity: 1;
+}
+
+:root[data-theme=light] .workdesk .agent-shadows {
+	opacity: .79;
+}
+
+:root[data-lamp=off] .workdesk .agent-shadows {
+	opacity: .85;
+}
+
+:root[data-theme=light][data-lamp=off] .workdesk .agent-shadows {
+	opacity: .69;
+}
+
+:root[data-lamp=off] .workdesk :is(.reflections,.desk-shadows) {
+	opacity: 1;
+}
+
+/* In daylight the window remains a second source of light. */
+
+:root[data-theme=light] .studio::before {
+	background: #5077b430;
+}
+
+:root[data-theme=light] .workdesk::before {
+	background: linear-gradient(125deg,#d4e6ff 30%,#a2bbde 100%),var(--desk) center/100% 100% no-repeat;
+	background-blend-mode: multiply;
+}
+
+:root[data-theme=light] .workdesk::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(ellipse 24% 23% at 85% 75%,#ffb6554a,transparent), radial-gradient(ellipse 17% 22% at 90% 40%,#ffbd5936,transparent);
+	mix-blend-mode: screen;
+	transition: opacity .32s;
+}
+
+:root[data-lamp=off] .workdesk::after {
+	opacity: 0;
+}
+
+#desk-light[aria-checked=true] {
+	color: #ffdb9f;
+	border-color: #ffdc9b9e;
+	background: #4a342c7d;
+	box-shadow: inset 0 0 14px #ffb74a12;
+}
+
+#desk-light[aria-checked=true] svg {
+	filter: drop-shadow(0 0 5px #ffbd5fab);
+}
+
+#desk-light[aria-checked=true]:hover {
+	border-color: #ffdfb4;
+	background: #604735aa;
+}
+
+:root[data-lamp=off] .fleet:not(.rendered) .agent img {
+	filter: brightness(.74);
+}
+
+.studio::after {
+	content: "";
+	background: linear-gradient(0deg,#020a1e 2%,transparent 13%), linear-gradient(90deg,#030b22a8 33%,#030b229e 43%,transparent 55%), linear-gradient(180deg,#020a2169,transparent 20%);
+}
+
+:root[data-theme=light] .studio::after {
+	background: linear-gradient(0deg,#020a20fa 2%,#030d28ae 7.5%,transparent 15%), linear-gradient(90deg,#f7fbffc2 34%,#eaf3ffbe 43%,transparent 57%), linear-gradient(#eff7ffbf,transparent 24%);
+}
+
+:root[data-theme] .flight .gh::before {
+	opacity: .5;
+}
+
+@media (min-aspect-ratio:39/25) {
+	.workdesk {
+		height: clamp(88%,50vw,100%);
+		left: 100%;
+		transform: translateX(-100%);
+	}
+}
+
+@media (aspect-ratio > 4/5) and (min-width:701px), (orientation:landscape) {
+	:root[data-theme] .flight {
+		--r: min(9.25vw,12.6svh,12rem);
+	}
+	:root[data-theme] .agent {
+		--left: 68.7%;
+		--top: 28%;
+	}
+	:root[data-theme] .agent[data-id="1"] {
+		--left: 50.2%;
+		--top: 21%;
+		--size: calc(var(--r)*.465);
+	}
+	:root[data-theme] .agent[data-id="2"] {
+		--left: 91.8%;
+		--top: 66.7%;
+		--size: calc(var(--r)*.47);
+	}
+}
+
+@media (aspect-ratio > 4/5) and (max-aspect-ratio:25/19) and (min-width:701px) {
+	:root[data-theme] .agent {
+		--top: calc(95.3% - min(66.8svh,55vw));
+	}
+	:root[data-theme] .agent[data-id="1"] {
+		--top: 23%;
+	}
+	:root[data-theme] .agent[data-id="2"] {
+		--top: calc(95.3% - min(28.6svh,23.4vw));
+	}
+	.studio::after {
+		background: linear-gradient(90deg,#040d22ab 37%,transparent 59%),linear-gradient(0deg,#02091cee 2%,transparent 14%);
+	}
+}
+
+@media (min-aspect-ratio:9/5) {
+	:root[data-theme] .flight {
+		--r: min(11.25svh,12rem);
+	}
+	:root[data-theme] .agent {
+		--top: 24%;
+	}
+}
+
+@media (max-height:615px) and (orientation:landscape) {
+	:root[data-theme] .flight {
+		--r: 10svh;
+	}
+	:root[data-theme] .agent {
+		--top: 25%;
+	}
+	:root[data-theme] .agent[data-id="1"] {
+		--top: 27%;
+	}
+}
+
+@media (max-aspect-ratio:4/5),(max-width: 700px) and (orientation:portrait) {
+	/* Keep the workflow's rightmost endpoint inside the crop. Its distance
+	   from the cable connection is 0.22 times the illustration height. */
+	.flight {
+		--desk-height: min(54svh,108vw);
+		--desk-anchor: min(77%,calc(98% - .225 * var(--desk-height)));
+	}
+	.workdesk {
+		bottom: 8.4%;
+		height: var(--desk-height);
+		left: var(--desk-anchor);
+		transform: translateX(-77%);
+		mask-image: linear-gradient(transparent,#000 43% 94%,transparent);
+		mask-composite: add;
+	}
+	.studio {
+		background: radial-gradient(ellipse at 67% 62%,#183d79,var(--wall) 70%);
+	}
+	.studio::after {
+		background: linear-gradient(#040b21a6,transparent 62%),linear-gradient(0deg,#02091cfa,transparent 18%);
+	}
+	:root[data-theme=light] .studio {
+		background: radial-gradient(ellipse at 67% 60%,#b5d0f9,var(--wall) 66%);
+	}
+	:root[data-theme=light] .studio::after {
+		background: linear-gradient(#ffffff8a,transparent 65%),linear-gradient(0deg,#020a21ef 2%,#061530ba 7%,transparent 18%);
+	}
+	/* Anchor the two nearest agents to the left of the terminal at x=985.
+	   Its position depends on the crop of the full 1672 × 941 painting. */
+	:root[data-theme] .flight {
+		--r: min(15.3vw,8svh);
+		--screen-left: calc(var(--desk-anchor) - .322 * var(--desk-height));
+	}
+	:root[data-theme] .agent[data-id="0"] {
+		--left: max(1.21 * var(--r),var(--screen-left) - 1.42 * var(--r));
+		--top: 58.5%;
+	}
+	:root[data-theme] .agent[data-id="1"] {
+		--left: 60%;
+		--top: 52%;
+	}
+	:root[data-theme] .agent[data-id="2"] {
+		--left: 86%;
+		--top: 78.5%;
+	}
+}
+
+@media (max-width: 700px) and (max-height:805px) and (orientation:portrait) {
+	:root[data-theme] .flight {
+		--r: min(15.5vw,7.55svh);
+	}
+	:root[data-theme] .agent[data-id="0"] {
+		--top: 62%;
+	}
+	:root[data-theme] .agent[data-id="1"] {
+		--top: 54%;
+	}
+}
+
+@media (max-width: 950px) {
+	.flight .flight-controls .hint {
+		display: none;
+	}
+}
+
+@media (max-width: 560px) {
+	.flight .flight-controls {
+		gap: .38rem;
+	}
+}
+
+@media (max-height:625px) and (orientation:portrait) {
+	.workdesk {
+		mask-image: linear-gradient(transparent 19%,#000 49% 94%,transparent);
+	}
+}
+
+/* Vector displays and lamp */
+.workdesk svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.monitor-glass {
+	position: absolute;
+	pointer-events: none;
+	left: calc(100% * 980 / 1672);
+	top: calc(100% * 380 / 941);
+	width: calc(100% * 544 / 1672);
+	height: calc(100% * 220 / 941);
+	mix-blend-mode: screen;
+}
+
+[data-theme=light] :is(.panel-base,.routing) {
+	transform: translate(-1.7px,-1px);
+}
+
+.workdesk .reflection {
+	transition: opacity .26s;
+}
+
+[data-theme=light] .workdesk .reflection {
+	opacity: .62;
+}
+
+[data-lamp=off] .workdesk .reflection {
+	opacity: 0;
+}
+
+.lamp-target {
+	display: none;
+	position: absolute;
+	left: 85.1%;
+	top: 24.7%;
+	width: 9.7%;
+	height: 16.5%;
+	cursor: pointer;
+	pointer-events: auto;
+	touch-action: manipulation;
+	border-radius: 50%;
+}
+
+.js .lamp-target {
+	display: block;
+}
+
+.bulb-cold,
+.bulb-warm {
+	opacity: 0;
+	transition: opacity .2s ease-out;
+}
+
+[data-theme=dark][data-lamp=off] .bulb-cold,
+[data-theme=light][data-lamp=on] .bulb-warm {
+	opacity: 1;
+}
+
+@media (hover:hover) {
+	.lamp-target:hover {
+		background: radial-gradient(ellipse 50% 32% at 50% 81%,#fff6cc40,transparent);
+	}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+	.js .flight:not(.ready) :is([data-add],[data-state],[data-done]) {
+		opacity: 0;
+	}
+}
+
+/* Sections under the scene */
+.vista {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	padding-block: clamp(3.45rem, 5.95vw, 6.45rem);
+}
+
+.writing {
+	background: radial-gradient(ellipse at 6% -10%, var(--tint), transparent 58%);
+}
+
+.workshop {
+	background: linear-gradient(to bottom, var(--page) 3%, var(--tint) 49%, var(--page) 100%);
+	padding-top: clamp(2rem, 4vw, 4rem);
+	padding-bottom: clamp(4rem, 9vw, 11rem);
+}
+
+.horizon {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	opacity: .82;
+	pointer-events: none;
+	background: url('/relay/wave.svg') center bottom/100% 66% no-repeat;
+}
+
+[data-theme=light] .horizon {
+	opacity: .125;
+}
+
+.workshop .horizon,
+[data-theme=light] .workshop .horizon {
+	background: var(--desk) 78% 72%/cover no-repeat;
+	opacity: .22;
+	mask-image: linear-gradient(transparent, #000 96%);
+}

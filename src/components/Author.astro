@@ -1,29 +1,31 @@
 ---
-import { getEntry } from 'astro:content';
+// The author's photo and name, linked to the About page. `inline` leaves out
+// the bio: that is the form used in a post's .byline.
+import { getEntry, type CollectionEntry } from 'astro:content';
 import Gravatar from './Gravatar.astro';
+import profile from '../data/profile.json';
 
-const { author } = Astro.props;
-
-const authorRef = author && (await getEntry(author));
+interface Props {
+	author?: CollectionEntry<'blog'>['data']['author'];
+	inline?: boolean;
+}
+const { author, inline = false } = Astro.props;
+const entry = author && (await getEntry(author));
+const own = entry?.data.email === profile.email;
 ---
 
 {
-	authorRef && (
-		<div class="flex items-start gap-5">
-			<div class="shrink-0">
-				<Gravatar email={authorRef.data.email} size={64} alt="" />
-			</div>
-			<div class="min-w-0">
-				<p class="data-label">Written by</p>
-				<p class="mt-1 font-display text-lg font-semibold text-ink">{authorRef.data.name}</p>
-				{authorRef.data.bio && (
-					<p class="mt-1 max-w-[60ch] text-sm leading-relaxed text-ink-mid">{authorRef.data.bio}</p>
+	entry && (
+		<>
+			<a href="/about/" class={inline ? undefined : 'flex items-center gap-3'}>
+				{own ? (
+					<img src="/images/portrait.webp" alt="" width="40" height="40" class="size-10 rounded-full object-cover object-[center_33%]" />
+				) : (
+					<Gravatar email={entry.data.email} size={40} />
 				)}
-				<p class="mt-2 flex flex-wrap gap-x-5 text-sm">
-					<a href="/about" class="link-arrow !min-h-9">About</a>
-					<a href="/about#contact" class="link-arrow !min-h-9">Get in touch</a>
-				</p>
-			</div>
-		</div>
+				<span>{entry.data.name}</span>
+			</a>
+			{!inline && entry.data.bio && <p class="mt-3 max-w-[60ch] text-copy">{entry.data.bio}</p>}
+		</>
 	)
 }

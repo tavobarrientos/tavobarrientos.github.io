@@ -2,11 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { BLOG_PAGE_SIZE } from '../../consts';
-import PostRow from '../../components/PostRow.astro';
+import Archive from '../../components/Archive.astro';
 import SchemaOrg from '../../components/SchemaOrg.astro';
-import Pagination from '../../components/Pagination.astro';
-import PageHero from '../../components/PageHero.astro';
-import TopicFilter from '../../components/TopicFilter.astro';
 
 // Page 1 of the list; pages 2+ come from blog/page/[page].astro via paginate()
 const postsPerPage = BLOG_PAGE_SIZE;
@@ -27,31 +24,15 @@ const posts = allPosts.slice(0, postsPerPage);
 // Generate page URLs for metadata
 const nextPage = currentPage < totalPages ? `/blog/page/${currentPage + 1}` : null;
 
-const pageTitle = 'Blog | Gustavo Barrientos';
+const pageTitle = 'Blog';
 const pageDescription = 'Articles and tutorials about software development, Azure, AI and more';
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} fullBleed>
 	<Fragment slot="head">
 		<SchemaOrg title={pageTitle} description={pageDescription} type="WebPage" />
 		{nextPage && <link rel="next" href={nextPage} />}
 	</Fragment>
 
-	<PageHero
-		slot="hero"
-		photo="circuit"
-		title="Field notes"
-		lead="Tutorials, guides, and insights on AI engineering, Azure, and software development."
-	/>
-
-	<TopicFilter />
-
-	<!-- Article ledger -->
-	<section class="mb-12">
-		<ul class="divide-y divide-line border-y border-line" data-stagger>
-			{posts.map((post) => <PostRow post={post} />)}
-		</ul>
-	</section>
-
-	<Pagination currentPage={currentPage} totalPages={totalPages} />
+	<Archive posts={posts} currentPage={currentPage} totalPages={totalPages} />
 </Layout>

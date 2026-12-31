@@ -1,0 +1,198 @@
+---
+// The site search, once per page (Layout.astro). Any button with data-search
+// opens it, and so do "/" and Ctrl/Cmd+K.
+import Icon from './Icon.astro';
+
+interface Props {
+	indexUrl?: string;
+}
+const { indexUrl = '/blog/search.json' } = Astro.props;
+const label = 'Search articles and projects';
+---
+
+<dialog id="search-box" aria-label={label} data-index={indexUrl} transition:persist="site-search">
+	<header class="search-bar">
+		<Icon name="search" size={22} class="shrink-0" />
+		<input
+			type="search"
+			aria-label={label}
+			placeholder={label}
+			autocapitalize="off"
+			autocomplete="off"
+			spellcheck="false"
+			autofocus
+		/>
+		<button class="tool" type="button" aria-label="Close search"><Icon name="x" size={22} /></button>
+	</header>
+	<p role="status" class="search-count"></p>
+	<ul role="list" class="hits" data-sheet-scroll></ul>
+	{
+		(['post', 'project'] as const).map((type) => (
+			<template data-hit={type}>
+				<li>
+					<a>
+						<span data-title />
+						<small class="hit-meta">
+							<span class:list={['hit-type', type]}>
+								<Icon name={type === 'post' ? 'file-text' : 'folder-code'} size={15} strokeWidth={1.8} />
+								{type === 'post' ? 'Post' : 'Project'}
+							</span>
+							{type === 'post' && <span class="hit-category" />}
+							{type === 'post' && <time />}
+						</small>
+					</a>
+				</li>
+			</template>
+		))
+	}
+</dialog>
+
+<script>
+	import { bottomSheet } from '../scripts/bottomSheet';
+	import type { SearchEntry } from '../pages/blog/search.json';
+
+	// The dialog lives as long as the session (transition:persist): wired once
+	const dialog = document.querySelector<HTMLDialogElement>('#search-box')!;
+	const field = dialog.querySelector('input')!;
+	const placeholder = field.placeholder;
+	const list = dialog.querySelector<HTMLUListElement>('.hits')!;
+	const status = dialog.querySelector<HTMLElement>('.search-count')!;
+	const sheet = bottomSheet(dialog);
+
+	let rows: { item: HTMLLIElement; text: string }[] = [];
+	let loading: Promise<void> | undefined;
+	let failed = false;
+
+	const normalize = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+	function row(entry: SearchEntry) {
+		const template = dialog.querySelector<HTMLTemplateElement>(`template[data-hit="${entry.type}"]`)!;
+		const item = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+		item.querySelector('a')!.href = entry.url;
+		const title = item.querySelector<HTMLElement>('[data-title]')!;
+		title.textContent = entry.title;
+		title.lang = entry.lang;
+		const time = item.querySelector('time');
+		if (time) {
+			item.querySelector('.hit-category')!.textContent = entry.topics[0]?.name ?? '';
+			time.dateTime = entry.datetime ?? '';
+			time.textContent = entry.date ?? '';
+		}
+		return { item, text: normalize(`${entry.title} ${entry.description} ${entry.keywords}`) };
+	}
+
+	function load() {
+		failed = false;
+		loading ??= fetch(dialog.dataset.index!)
+			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
+			.then((entries: SearchEntry[]) => {
+				rows = entries.map(row);
+				list.replaceChildren(...rows.map((r) => r.item));
+			})
+			.catch(() => {
+				loading = undefined;
+				failed = true;
+			})
+			.finally(filter);
+	}
+
+	// Below a short list, the empty space can be used to pull the sheet down
+	function syncScroll() {
+		if (dialog.open) list.toggleAttribute('data-sheet-scroll', list.scrollHeight > list.clientHeight + 1);
+	}
+	new ResizeObserver(syncScroll).observe(list);
+
+	function filter() {
+		if (failed) {
+			status.textContent = 'Search could not load. Check your connection and try again.';
+			return;
+		}
+		if (!rows.length) {
+			status.textContent = 'Loading…';
+			return;
+		}
+		const query = normalize(field.value).trim();
+		const terms = query.split(/\s+/);
+		let found = 0;
+		for (const { item, text } of rows) {
+			item.hidden = !terms.every((t) => text.includes(t));
+			if (!item.hidden) found++;
+		}
+		if (!found) status.textContent = 'No matches. Try “Azure”, “.NET” or “Game Boy”.';
+		else status.textContent = query ? `${found} result${found === 1 ? '' : 's'}` : 'Articles and projects';
+		list.scrollTop = 0;
+		syncScroll();
+	}
+
+	// A touch keyboard shrinks the visual viewport only: keep the sheet above it
+	const viewport = window.visualViewport;
+	function position() {
+		if (!viewport || viewport.scale !== 1) return;
+		const gap = Math.max(0, document.documentElement.clientHeight - viewport.height - viewport.offsetTop);
+		dialog.style.setProperty('--sheet-bottom', `${gap}px`);
+		dialog.style.setProperty('--sheet-height', `${viewport.height}px`);
+	}
+
+	function open() {
+		// Another dialog on top (menu, image, activity) keeps the page to itself
+		if (document.querySelector('dialog[open]')) return;
+		field.placeholder = matchMedia('(max-width: 389px)').matches ? 'Search…' : placeholder;
+		field.value = '';
+		load();
+		filter();
+		position();
+		viewport?.addEventListener('resize', position);
+		viewport?.addEventListener('scroll', position);
+		sheet.show();
+		field.focus({ preventScroll: true });
+	}
+
+	dialog.addEventListener('close', () => {
+		if (dialog.open) return;
+		viewport?.removeEventListener('resize', position);
+		viewport?.removeEventListener('scroll', position);
+		dialog.style.removeProperty('--sheet-bottom');
+		dialog.style.removeProperty('--sheet-height');
+	});
+	field.addEventListener('input', () => {
+		if (failed) load();
+		filter();
+	});
+	list.addEventListener('click', (e) => {
+		if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+		if ((e.target as Element).closest('a')) sheet.closeImmediately();
+	});
+	document.addEventListener('astro:before-swap', () => sheet.closeImmediately());
+
+	document.addEventListener('click', (e) => {
+		if ((e.target as Element).closest('[data-search]')) open();
+	});
+	// Have the index ready by the time the dialog opens
+	const warm = (e: Event) => {
+		if (!loading && e.target instanceof Element && e.target.closest('[data-search]')) load();
+	};
+	document.addEventListener('pointerover', warm);
+	document.addEventListener('focusin', warm);
+
+	document.addEventListener('keydown', (e) => {
+		const target = e.target as HTMLElement;
+		const typing = target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+		if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+			e.preventDefault();
+			open();
+			return;
+		}
+		if (!dialog.open) return;
+		const links = rows.filter((r) => !r.item.hidden).map((r) => r.item.querySelector('a')!);
+		if (e.key === 'Enter' && document.activeElement === field) {
+			e.preventDefault();
+			links[0]?.click();
+		}
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+			const next = e.key === 'ArrowDown' ? Math.min(at + 1, links.length - 1) : at - 1;
+			(next < 0 ? field : links[next]).focus();
+		}
+	});
+</script>

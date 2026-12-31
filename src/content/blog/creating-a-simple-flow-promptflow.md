@@ -1,7 +1,7 @@
 ---
 title: 'Creating a simple chatbot with Promptflow'
 line: 'ai'
-description: ''
+description: "Build a chatbot with Promptflow, connect it to an Azure AI Search index, and test the answers against your own data."
 pubDate: 'Mar 10 2025'
 heroImage: '/blog/promptflow-title.png'
 author: tavobarrientos

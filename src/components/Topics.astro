@@ -1,33 +1,72 @@
 ---
-// The topics as a ruled table: name, what it covers, how many posts, and the
-// newest one. Counts and titles come from the collection.
-import { getCollection } from 'astro:content';
-import { LINES, hasLine } from '../data/lines';
+// Topic filter of the home page. Links lead to the topic pages; with JavaScript
+// they filter the FeaturedPost cards inside #stories in place. Each card lists
+// its position per filter (see `positions` there), in this component's order.
+import { HOME_LINES, topicPath, type LineId } from '../data/lines';
 
-const posts = (await getCollection('blog'))
-	.filter((p) => !p.data.hidden)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+interface Props {
+	active?: LineId;
+}
+const { active } = Astro.props;
 
-const topics = LINES.map((l) => {
-	const mine = posts.filter((p) => hasLine(p.data.line, l.id));
-	return { ...l, count: mine.length, latest: mine[0] };
-}).filter((t) => t.count > 0);
+const filters = [
+	{ id: undefined, name: 'All', short: 'All', href: '/blog/' },
+	...HOME_LINES.map((l) => ({ ...l, href: topicPath(l.id) })),
+];
 ---
 
-<ul class="grid border-y border-line sm:grid-cols-2 lg:grid-cols-5">
+<nav
+	aria-label="Filter articles"
+	class="flex items-center gap-[clamp(1rem,2.1vw,2rem)] justify-self-end max-[901px]:col-span-full max-[901px]:justify-start max-[901px]:gap-[1.8rem] max-[901px]:justify-self-stretch max-[761px]:justify-between max-[761px]:gap-0"
+	data-topics
+>
 	{
-		topics.map((t) => (
-			<li class={`line-${t.id} border-line p-5 max-lg:border-b max-lg:last:border-b-0 lg:border-r lg:last:border-r-0 lg:first:pl-0 lg:last:pr-0`}>
-				<p class="line-chip">{t.name}</p>
-				<p class="mt-3 text-sm leading-relaxed text-ink-mid">{t.blurb}</p>
-				<p class="data-label mt-4">{t.count} {t.count === 1 ? 'article' : 'articles'}</p>
-				<a
-					href={`/blog/${t.latest.id}/`}
-					class="mt-1 block text-sm font-medium leading-snug text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
-				>
-					{t.latest.data.title}
-				</a>
-			</li>
+		filters.map(({ id, name, short, href }) => (
+			<a
+				href={href}
+				aria-controls="stories"
+				aria-label={name}
+				aria-current={id === active ? 'true' : undefined}
+				class="relative flex min-h-11 items-center text-[1rem] font-[510] tracking-[-.025em] text-soft hover:text-ink aria-[current]:text-ink aria-[current]:after:absolute aria-[current]:after:inset-x-0 aria-[current]:after:bottom-[.18rem] aria-[current]:after:h-0.5 aria-[current]:after:bg-action max-[1121px]:text-[.935rem] max-[611px]:text-[.923rem] max-[375px]:text-[.855rem]"
+			>
+				<span class="max-[611px]:hidden">{name}</span>
+				<span class="min-[611px]:hidden">{short}</span>
+			</a>
 		))
 	}
-</ul>
+</nav>
+<div role="status" class="sr-only" data-topics-status></div>
+
+<script>
+	function init() {
+		const nav = document.querySelector<HTMLElement>('[data-topics]');
+		const list = document.querySelector<HTMLAnchorElement>('#full-list');
+		if (!nav || !list || nav.dataset.wired) return;
+		nav.dataset.wired = '';
+		const filters = Array.from(nav.querySelectorAll('a'));
+		const stories = Array.from(document.querySelectorAll<HTMLElement>('#stories [data-positions]'));
+		const status = document.querySelector('[data-topics-status]')!;
+		const label = list.querySelector('span')!;
+		const original = label.textContent;
+
+		filters.forEach((link, i) =>
+			link.addEventListener('click', (event) => {
+				if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				filters.forEach((a) => a.removeAttribute('aria-current'));
+				link.setAttribute('aria-current', 'true');
+				let count = 0;
+				for (const story of stories) {
+					story.hidden = Number(story.dataset.positions!.split(',')[i]) < 0;
+					if (!story.hidden) count++;
+				}
+				const name = link.getAttribute('aria-label')!;
+				list.href = link.href;
+				label.textContent = i ? `All articles on ${name}` : original;
+				status.textContent = i ? `${count} recent articles about ${name}` : `${count} latest articles`;
+			})
+		);
+	}
+
+	document.addEventListener('astro:page-load', init);
+</script>

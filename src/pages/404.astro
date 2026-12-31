@@ -1,17 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
-import { SITE_DESCRIPTION } from '../consts';
 ---
 
-<Layout title="404: Page Not Found" description={SITE_DESCRIPTION} fullBleed>
-	<PageHero
-		slot="hero"
-		photo="earth-night"
-		tall
-		title="Page not found"
-		lead="The page you're looking for doesn't exist or has been moved."
-	>
-		<a href="/" class="btn btn-solid">Back to the homepage</a>
-	</PageHero>
+<Layout
+	title="404: Page Not Found"
+	description="Find an article, project or topic from the blog archive."
+	noindex
+	fullBleed
+>
+	<PageHero variant="error" title="Page not found" lead="Try the blog archive or search by title or topic." />
+	<div class="wrap mt-8 flex gap-3">
+		<a href="/blog/" class="action">All articles</a>
+		<button type="button" class="action quiet-action" data-search>Search</button>
+	</div>
 </Layout>

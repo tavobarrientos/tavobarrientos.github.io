@@ -1,6 +1,6 @@
 ---
 title: "Raspberry Pi NES Console"
-description: "A custom-built NES gaming console using Raspberry Pi with RetroPie, featuring custom controllers and a sleek retro design."
+description: "An old NES console brought back to life with a Raspberry Pi, RetroPie, and wired controllers."
 heroImage: "/blog/build_nes_raspi.png"
 images: 
   - "/blog/build_nes_raspi.png"
@@ -12,7 +12,6 @@ links:
   github: "https://github.com/tavobarrientos"
   website: "https://tavobarrientos.dev/blog/construyendo-nes-raspberry"
 tags: ["Raspberry Pi", "RetroPie", "Gaming", "Hardware", "DIY", "Electronics"]
-hidden: true
 ---
 
 ## Project Overview

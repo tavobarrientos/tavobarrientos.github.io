@@ -34,12 +34,18 @@ npm run dev -- --host
 - **`public/blog/`**: Blog post images and assets
 
 ### Core Components Structure
+- **`src/layouts/`**: `Layout.astro` (document, header, footer, search), `BlogPost.astro`, `ProjectLayout.astro`
 - **`src/components/`**: Reusable Astro components
-  - `BaseHead.astro`: SEO meta tags, schema.org markup
-  - `Header.astro` & `Footer.astro`: Site navigation and footer
-  - `BlogPostMeta.astro`: Post metadata display
-  - `GitHubActivity.astro`: Home-page contribution calendar. Account from `src/data/profile.json` (`social.github`); data fetched in the browser from github-contributions-api.jogruber.de (public proxy, no token). The section hides itself if the request fails. Optional `color` prop (any CSS colour, default the page ink) sets the busiest-day colour; lighter levels are tints of it
-  - `ui/`: UI-specific components like pagination
+  - `BaseHead.astro`, `SchemaOrg.astro`: SEO meta tags, schema.org markup, the no-flash theme script. `BaseHead` appends the site name to titles, so pages pass only their own
+  - `Header.astro`, `NavBar.astro`, `HeaderLink.astro`, `ThemeToggle.astro`, `Footer.astro`, `Brand.astro`: site chrome
+  - `SearchDialog.astro`: site-wide search over posts and projects (`blog/search.json.ts`). Any button with `data-search` opens it
+  - `PageHero.astro`: title block of every page except home; `variant` picks the layout, the `above` slot holds a trail
+  - `Archive.astro`: article list shared by `/blog`, its later pages and topic pages (uses `TopicFilter`, `PostRow`, `Pagination`)
+  - `Reader.astro`: body of posts and projects with contents menu, text size, copy link, code tools, image zoom and progress bar (`src/scripts/reader.ts`)
+  - `HeroLights.astro` + `scene/`: interactive home scene. Code is in `src/scripts/scene/` (Three.js, home page only), artwork in `public/relay/`
+  - `GitHubActivity.astro`: home-page contribution calendar. Account from `src/data/profile.json` (`social.github`); data fetched in the browser from github-contributions-api.jogruber.de (public proxy, no token). It hides itself if the request fails. Props `months` (3, 6, 12), `view` (calendar, weekly) and `color` (sky, green, violet, amber) set the defaults; the visitor's choices are remembered
+  - `Icon.astro`: inline icons, paths in `src/data/icons.ts`
+- **`src/data/`**: `profile.json`, `about.json` (About page copy), `lines.ts` (blog topics: names, order, leads)
 
 ### Page Routing
 - **`src/pages/`**: File-based routing
@@ -54,8 +60,9 @@ npm run dev -- --host
   - `rss.xml.js`: RSS feed generation
 
 ### Styling
-- **`src/styles/main.css`**: Global styles, Tailwind v4 `@theme` tokens, and the `.prose` overrides
-- Uses Atkinson Hyperlegible font for improved readability
+- **`src/styles/main.css`**: Global styles, Tailwind v4 `@theme` tokens, shared classes and `.prose`. It imports `scene.css`, `activity.css` (home page) and `about.css`
+- Utilities first. Plain CSS is only for what utilities cannot express; no `<style>` blocks in components
+- Fonts come from Fontsource npm packages: DM Sans (text), Bricolage Grotesque (headings), Instrument Serif (About accents), JetBrains Mono (code)
 
 ## Content Collections Schema
 
@@ -69,6 +76,8 @@ Blog posts require:
   heroImage?: string           // public-root path, e.g. '/blog/foo.png'
   author: reference<'authors'>  // defaults to 'tavobarrientos'
   relatedPosts?: reference<'blog'>[]
+  line?: LineId | LineId[]      // topics from src/data/lines.ts, main one first
+  lang?: 'en' | 'es'            // language of the post, defaults to 'en'
   hidden?: boolean
   showAuthor?: boolean          // defaults to true
 }
@@ -80,6 +89,7 @@ Projects require:
   title: string
   description: string
   heroImage?: string
+  heroPosition?: string         // CSS object-position when the card crops the image badly
   images?: string[]
   links?: { github?: string; website?: string; demo?: string }
   tags?: string[]
@@ -96,14 +106,14 @@ The site automatically deploys to GitHub Pages via GitHub Actions when pushing t
 
 ## Key Technical Details
 
-- **Astro Configuration**: MDX support, sitemap generation, GitHub Dark syntax highlighting theme, Tailwind CSS integration
-- **Styling**: Tailwind CSS v4 with custom theme configuration, Typography plugin for blog content
+- **Astro Configuration**: MDX support, sitemap generation, GitHub Dark syntax highlighting theme, Tailwind CSS v4 through its Vite plugin
 - **TypeScript**: Strict mode enabled via Astro's preset
-- **Image Optimization**: Uses Astro's Image component for automatic optimization
+- **Images**: `OptimizedImage.astro` renders files from `public/` with their real dimensions, cropped to a frame or at their natural ratio
 - **SEO**: Automatic sitemap, RSS feed, and schema.org structured data
-- **Custom Design System**: dark-only, defined entirely in `src/styles/main.css`
+- **Design system**: light and dark themes, dark by default, defined in `src/styles/main.css`
+  - `data-theme` on `<html>` selects the theme; the choice is stored in localStorage as `relay-tone`, the home lamp as `relay-lamp`
+  - Colour tokens: `page`, `ink`, `copy`, `soft`, `edge`, `tint`, `surface`, `action`, `orange` (`bg-tint`, `text-soft`, ...)
   - Tailwind v4 is CSS-first: tokens live in `@theme` / `@theme inline`, not a JS config
-  - Brand ramp `--color-brand-*`, `--color-fuchsia-*`, plus semantic tokens (`--color-base`, `--color-ink`, `--color-accent`, ...)
-  - Typography plugin is loaded via `@plugin "@tailwindcss/typography"` in CSS
-  - The `.prose` overrides are deliberately UNLAYERED so they win over the plugin's layered light-theme rules; do not wrap them in `@layer`
+  - The `.prose` rules are deliberately UNLAYERED so they win over layered rules; do not wrap them in `@layer`
+- **Client-side navigation**: ClientRouter is on. Scripts start on `astro:page-load` and must clean up on `astro:before-swap`
 - **No testing framework or linter**: Currently no automated tests or linting setup
